@@ -39,6 +39,11 @@
         body {
             background-color: var(--tg-bg);
             color: var(--tg-text);
+            min-height: 100vh;
+            min-height: 100dvh;
+            min-height: var(--tg-viewport-stable-height, 100dvh);
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.5rem);
             -webkit-tap-highlight-color: transparent;
             overscroll-behavior-y: none;
         }
@@ -59,7 +64,7 @@
         }
     </style>
 </head>
-<body class="font-sans antialiased min-h-screen flex flex-col pb-6">
+<body class="font-sans antialiased w-full overflow-x-hidden flex flex-col">
 
     <!-- Telegram Top Bar -->
     <header class="tg-card border-b sticky top-0 z-30 backdrop-blur-md">
@@ -344,6 +349,35 @@
             try {
                 tg.ready();
                 tg.expand();
+
+                // Telegram 8.0+ Fullscreen rejimi (agar qurilma qo'llab-quvvatlasa)
+                if (typeof tg.requestFullscreen === 'function' && !tg.isFullscreen) {
+                    try {
+                        tg.requestFullscreen();
+                    } catch (_) {}
+                }
+
+                // Pastga surilganda ilova yopilib ketishini bloklash
+                if (typeof tg.disableVerticalSwipes === 'function') {
+                    tg.disableVerticalSwipes();
+                }
+
+                // Header va fon ranglarini Telegram bilan bir xil qilish
+                if (typeof tg.setHeaderColor === 'function' && tg.themeParams?.secondary_bg_color) {
+                    tg.setHeaderColor(tg.themeParams.secondary_bg_color);
+                }
+                if (typeof tg.setBackgroundColor === 'function' && tg.themeParams?.bg_color) {
+                    tg.setBackgroundColor(tg.themeParams.bg_color);
+                }
+
+                // Ekran balandligi o'zgarganda to'liq yopishni yangilab turish
+                const syncViewportHeight = () => {
+                    if (!tg.isExpanded) tg.expand();
+                    const h = tg.viewportStableHeight || window.innerHeight;
+                    document.documentElement.style.setProperty('--tg-viewport-stable-height', `${h}px`);
+                };
+                syncViewportHeight();
+                tg.onEvent('viewportChanged', syncViewportHeight);
 
                 // Apply Telegram color scheme & theme parameters
                 applyTelegramTheme();
