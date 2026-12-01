@@ -25,27 +25,71 @@
         }
     </script>
     <style>
-        /* Spent uslubidagi oq-kulrang minimalistik palitra */
+        /* Spent uslubidagi yorug' va qora (Dark Mode) minimalistik palitra */
         :root {
             --tg-bg: #f7f7f8;
             --tg-card: #ffffff;
             --tg-pill: #ededef;
+            --tg-row: #f8f8fa;
             --tg-text: #111113;
+            --tg-subtext: #52525b;
             --tg-hint: #71717a;
-            --tg-border: #e4e4e7;
+            --tg-border: #ececee;
             --tg-accent: #f2541b;
+            --tg-dock-bg: rgba(255, 255, 255, 0.92);
+            --tg-dock-border: rgba(255, 255, 255, 0.85);
+            --tg-dock-active: #f4f4f5;
+        }
+
+        html.dark {
+            --tg-bg: #0c0c0e;
+            --tg-card: #161619;
+            --tg-pill: #222226;
+            --tg-row: #1d1d21;
+            --tg-text: #f4f4f5;
+            --tg-subtext: #a1a1aa;
+            --tg-hint: #71717a;
+            --tg-border: #27272a;
+            --tg-dock-bg: rgba(24, 24, 28, 0.92);
+            --tg-dock-border: rgba(255, 255, 255, 0.08);
+            --tg-dock-active: #27272c;
+        }
+
+        html, body {
+            background-color: var(--tg-bg);
+            color: var(--tg-text);
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
         body {
-            background-color: var(--tg-bg);
-            color: var(--tg-text);
             min-height: 100vh;
             min-height: 100dvh;
             min-height: var(--tg-viewport-stable-height, 100dvh);
             padding-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
             padding-bottom: calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 6.5rem);
             -webkit-tap-highlight-color: transparent;
-            overscroll-behavior-y: none;
+            overscroll-behavior-y: contain;
+        }
+
+        .spent-surface {
+            background-color: var(--tg-card);
+            border-color: var(--tg-border);
+        }
+
+        .spent-row {
+            background-color: var(--tg-row);
+        }
+
+        .spent-text {
+            color: var(--tg-text);
+        }
+
+        .spent-subtext {
+            color: var(--tg-subtext);
         }
 
         .spent-card-expense {
@@ -60,22 +104,37 @@
             background: linear-gradient(135deg, #a6a6a8 0%, #b5b5b7 60%, #c0c0c2 100%);
         }
 
+        html.dark .spent-card-total {
+            background: linear-gradient(135deg, #2b2b30 0%, #36363c 60%, #404047 100%);
+        }
+
         .spent-pill {
             background-color: var(--tg-pill);
             color: var(--tg-text);
         }
 
         .spent-dock {
-            background: rgba(255, 255, 255, 0.92);
+            background: var(--tg-dock-bg);
+            border-color: var(--tg-dock-border);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.08), 0 2px 8px -2px rgba(0, 0, 0, 0.04);
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.14), 0 2px 8px -2px rgba(0, 0, 0, 0.06);
+        }
+
+        .spent-dock-active {
+            background-color: var(--tg-dock-active);
         }
 
         .spent-plus-btn {
-            background: rgba(255, 255, 255, 0.95);
+            background: var(--tg-dock-bg);
+            border-color: var(--tg-dock-border);
+            color: var(--tg-text);
             backdrop-filter: blur(16px);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 2px 6px -1px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.16), 0 2px 6px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .spent-dot {
+            background-color: var(--tg-text);
         }
     </style>
 </head>
@@ -87,13 +146,19 @@
         <!-- Top Brand Header (Spent Style) -->
         <header class="flex items-center justify-between py-2">
             <div class="flex items-center gap-2">
-                <span class="font-display text-2xl font-extrabold tracking-tight text-[#111113]">Moliyaviy Hisobotim</span>
+                <span class="font-display text-2xl font-extrabold tracking-tight spent-text">Moliyaviy Hisobotim</span>
             </div>
 
             <div class="flex items-center gap-2">
+                <!-- Dark / Light Theme Toggle Button -->
+                <button type="button" id="themeToggleBtn" onclick="toggleTheme()" title="Mavzuni o'zgartirish"
+                    class="w-11 h-11 rounded-full spent-surface shadow-sm border flex items-center justify-center active:scale-95 transition">
+                    <i id="themeIcon" data-lucide="moon" class="w-5 h-5 spent-text"></i>
+                </button>
+
                 <button type="button" onclick="sendSummaryToBot()" title="Botga hisobot yuborish"
-                    class="relative w-11 h-11 rounded-full bg-white shadow-sm border border-zinc-100 flex items-center justify-center active:scale-95 transition">
-                    <i data-lucide="bell" class="w-5 h-5 text-zinc-900"></i>
+                    class="relative w-11 h-11 rounded-full spent-surface shadow-sm border flex items-center justify-center active:scale-95 transition">
+                    <i data-lucide="bell" class="w-5 h-5 spent-text"></i>
                     <span class="w-2 h-2 rounded-full bg-[#f34e11] absolute top-2.5 right-3"></span>
                 </button>
             </div>
@@ -101,14 +166,14 @@
 
         <!-- Greeting & Overview Header -->
         <section class="mt-3">
-            <div class="flex items-center gap-2 text-xs font-semibold text-zinc-700">
-                <span class="w-2 h-2 rounded-full bg-zinc-900 inline-block"></span>
+            <div class="flex items-center gap-2 text-xs font-semibold spent-subtext">
+                <span class="w-2 h-2 rounded-full spent-dot inline-block"></span>
                 <span>Umumiy ko'rinish</span>
             </div>
-            <h1 id="greetingTitle" class="font-display text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#111113] mt-1 leading-tight">
+            <h1 id="greetingTitle" class="font-display text-[28px] sm:text-[32px] font-extrabold tracking-tight spent-text mt-1 leading-tight">
                 Salom, Foydalanuvchi!
             </h1>
-            <p id="greetingSubtitle" class="text-[13px] font-medium text-zinc-600 mt-0.5">
+            <p id="greetingSubtitle" class="text-[13px] font-medium spent-subtext mt-0.5">
                 Ushbu oyda 0 ta amaliyot bajarildi
             </p>
         </section>
@@ -117,72 +182,7 @@
         <section class="grid grid-cols-2 gap-3 mt-5">
             <div class="relative">
                 <select id="monthSelectPill" onchange="onPeriodPillChange()"
-                    class="w-full appearance-none spent-pill rounded-full py-3.5 px-5 text-center font-semibold text-[15px] text-zinc-900 focus:outline-none cursor-pointer transition active:scale-[0.98]">
-                    <option value="all">Barcha oylar</option>
-                    <option value="01">Yanvar</option>
-                    <option value="02">Fevral</option>
-                    <option value="03">Mart</option>
-                    <option value="04">Aprel</option>
-                    <option value="05">May</option>
-                    <option value="06">Iyun</option>
-                    <option value="07">Iyul</option>
-                    <option value="08">Avgust</option>
-                    <option value="09">Sentabr</option>
-                    <option value="10">Oktabr</option>
-                    <option value="11">Noyabr</option>
-                    <option value="12">Dekabr</option>
-                </select>
-            </div>
-
-            <div class="relative">
-                <select id="yearSelectPill" onchange="onPeriodPillChange()"
-                    class="w-full appearance-none spent-pill rounded-full py-3.5 px-5 text-center font-semibold text-[15px] text-zinc-900 focus:outline-none cursor-pointer transition active:scale-[0.98]">
-                    <!-- Populated dynamically via JS -->
-                </select>
-            </div>
-        </section>
-
-        <!-- TAB 1: HOME (OVERVIEW CARDS + RECENT EXPENSES) -->
-        <main id="tabHome" class="mt-5 space-y-4">
-            <!-- 3 Stacked Rounded Gradient Cards -->
-            <section class="space-y-3.5">
-                <!-- Card 1: Expenses (Orange Gradient) -->
-                <div onclick="openAddSheet('expense')" class="spent-card-expense rounded-[26px] p-5 text-white shadow-sm cursor-pointer active:scale-[0.99] transition">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2 text-sm font-medium text-white/95">
-                            <span class="w-2 h-2 rounded-full bg-white inline-block"></span>
-                            <span>Chiqimlar</span>
-                        </div>
-                        <span id="expenseCountPill" class="text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full">0 ta</span>
-                    </div>
-                    <p id="totalExpense" class="font-display text-3xl sm:text-[32px] font-bold tracking-tight mt-3">
-                        0 so'm
-                    </p>
-                </div>
-
-                <!-- Card 2: Income (Sky Blue Gradient) -->
-                <div onclick="openAddSheet('income')" class="spent-card-income rounded-[26px] p-5 text-white shadow-sm cursor-pointer active:scale-[0.99] transition">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2 text-sm font-medium text-white/95">
-                            <span class="w-2 h-2 rounded-full bg-white inline-block"></span>
-                            <span>Kirimlar</span>
-                        </div>
-                        <span id="incomeCountPill" class="text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full">0 ta</span>
-                    </div>
-                    <p id="totalIncome" class="font-display text-3xl sm:text-[32px] font-bold tracking-tight mt-3">
-                        0 so'm
-                    </p>
-                </div>
-
-                <!-- Card 3: Total Balance (Soft Grey Gradient) -->
-                <div class="spent-card-total rounded-[26px] p-5 text-white shadow-sm">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2 text-sm font-medium text-white/95">
-                            <span class="w-2 h-2 rounded-full bg-white inline-block"></span>
-                            <span>Jami balans</span>
-                        </div>
-                        <span id="balanceStatusBadge" class="text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full">Qoldiq</span>
-                    </div>
+                    class="w-full appearance-none spent-pill rounded-full py-3.5 px-5 text-center font-semibold text-[15px] spent-text focus:outline-none cursor-pointer transition active:scale-[0.98]">
                     <p id="totalBalance" class="font-display text-3xl sm:text-[32px] font-bold tracking-tight mt-3">
                         0 so'm
                     </p>
@@ -226,9 +226,55 @@
 
             <!-- Search Input -->
             <div class="relative">
+                <select id="yearSelectPill" onchange="onPeriodPillChange()"
+                    class="w-full appearance-none spent-pill rounded-full py-3.5 px-5 text-center font-semibold text-[15px] spent-text focus:outline-none cursor-pointer transition active:scale-[0.98]">
+                    <!-- Populated dynamically via JS -->
+                </select>
+            </div>
+        </section>
+
+        <!-- TAB 1: HOME (OVERVIEW CARDS + RECENT EXPENSES) -->
+        <main id="tabHome" class="mt-5 space-y-4">
+            <!-- Recent Transactions White Sheet Card -->
+            <section class="spent-surface rounded-[28px] p-5 shadow-xs border mt-2">
+                <div class="flex items-center justify-between mb-3.5">
+                    <div class="flex items-center gap-2 text-sm font-bold spent-text">
+                        <span class="w-2 h-2 rounded-full spent-dot inline-block"></span>
+                        <span>So'nggi amaliyotlar</span>
+                    </div>
+                    <button type="button" onclick="switchBottomTab('history')" class="text-xs font-semibold spent-subtext hover:opacity-80 transition">
+                        Barchasi
+                    </button>
+                </div>
+
+                <div id="recentTransactionsList" class="space-y-2.5">
+                    <!-- Rendered via JS -->
+                </div>
+            </section>
+        </main>
+
+        <!-- TAB 2: FULL HISTORY & FILTERS -->
+        <section id="tabHistory" class="hidden mt-5 spent-surface rounded-[28px] p-5 shadow-xs border space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-base font-bold spent-text">Barcha amaliyotlar</h2>
+                <button type="button" onclick="exportCSV()" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full spent-pill hover:opacity-80">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    CSV
+                </button>
+            </div>
+
+            <!-- Type Filter Pills -->
+            <div class="grid grid-cols-3 gap-1.5 p-1 spent-pill rounded-full">
+                <button type="button" onclick="setFilterType('all')" id="filterAll" class="py-1.5 rounded-full text-xs font-semibold spent-surface spent-text shadow-xs transition">Barchasi</button>
+                <button type="button" onclick="setFilterType('expense')" id="filterExpense" class="py-1.5 rounded-full text-xs font-semibold spent-subtext transition">Chiqimlar</button>
+                <button type="button" onclick="setFilterType('income')" id="filterIncome" class="py-1.5 rounded-full text-xs font-semibold spent-subtext transition">Kirimlar</button>
+            </div>
+
+            <!-- Search Input -->
+            <div class="relative">
                 <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
                 <input type="text" id="searchInput" oninput="renderApp()" placeholder="Izoh yoki kategoriya qidirish..."
-                    class="w-full pl-10 pr-4 py-2.5 spent-pill rounded-full text-xs sm:text-sm focus:outline-none">
+                    class="w-full pl-10 pr-4 py-2.5 spent-pill rounded-full text-xs sm:text-sm spent-text focus:outline-none">
             </div>
 
             <div id="transactionList" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-0.5">
@@ -238,12 +284,12 @@
 
         <!-- TAB 3: ANALYTICS & ACCOUNT SETTINGS -->
         <section id="tabAnalytics" class="hidden mt-5 space-y-4">
-            <div class="bg-white rounded-[28px] p-5 shadow-xs border border-zinc-100">
+            <div class="spent-surface rounded-[28px] p-5 shadow-xs border">
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-base font-bold text-zinc-900">Tahlil va ulushlar</h2>
+                    <h2 class="text-base font-bold spent-text">Tahlil va ulushlar</h2>
                     <div class="inline-flex spent-pill p-1 rounded-full text-xs font-semibold">
-                        <button type="button" id="chartTabExpense" onclick="setChartTab('expense')" class="px-3 py-1 rounded-full bg-white text-zinc-900 shadow-xs transition">Chiqim</button>
-                        <button type="button" id="chartTabIncome" onclick="setChartTab('income')" class="px-3 py-1 rounded-full text-zinc-500 transition">Kirim</button>
+                        <button type="button" id="chartTabExpense" onclick="setChartTab('expense')" class="px-3 py-1 rounded-full spent-surface spent-text shadow-xs transition">Chiqim</button>
+                        <button type="button" id="chartTabIncome" onclick="setChartTab('income')" class="px-3 py-1 rounded-full spent-subtext transition">Kirim</button>
                     </div>
                 </div>
                 <div id="analyticsContent" class="space-y-4">
@@ -252,18 +298,18 @@
             </div>
 
             <!-- Account & Data Actions -->
-            <div class="bg-white rounded-[28px] p-5 shadow-xs border border-zinc-100 space-y-2.5">
-                <h3 class="text-sm font-bold text-zinc-900 mb-2">Sozlamalar va eksport</h3>
+            <div class="spent-surface rounded-[28px] p-5 shadow-xs border space-y-2.5">
+                <h3 class="text-sm font-bold spent-text mb-2">Sozlamalar va eksport</h3>
                 <button type="button" onclick="sendSummaryToBot()" class="w-full py-3 px-4 rounded-2xl bg-[#f34e11] text-white font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
                     <i data-lucide="send" class="w-4 h-4"></i>
                     Hisobotni Telegram botga yuborish
                 </button>
                 <div class="grid grid-cols-2 gap-2.5 pt-1">
-                    <button type="button" onclick="loadSampleData()" class="py-2.5 px-3 rounded-2xl spent-pill text-xs font-semibold text-zinc-800 flex items-center justify-center gap-1.5">
+                    <button type="button" onclick="loadSampleData()" class="py-2.5 px-3 rounded-2xl spent-pill text-xs font-semibold spent-text flex items-center justify-center gap-1.5">
                         <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
                         Namuna yuklash
                     </button>
-                    <button type="button" onclick="confirmClearAll()" class="py-2.5 px-3 rounded-2xl bg-rose-50 text-rose-600 text-xs font-semibold flex items-center justify-center gap-1.5">
+                    <button type="button" onclick="confirmClearAll()" class="py-2.5 px-3 rounded-2xl bg-rose-500/15 text-rose-500 text-xs font-semibold flex items-center justify-center gap-1.5">
                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                         Tozalash
                     </button>
@@ -277,20 +323,20 @@
     <nav class="fixed bottom-0 left-0 right-0 z-30 px-5 pb-4 pt-2 pointer-events-none"
          style="padding-bottom: calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 1rem);">
         <div class="max-w-md mx-auto flex items-center gap-3 pointer-events-auto">
-            <!-- Left White Pill Dock -->
-            <div class="spent-dock flex-1 rounded-full p-1.5 grid grid-cols-3 items-center border border-white/80">
+            <!-- Left Pill Dock -->
+            <div class="spent-dock flex-1 rounded-full p-1.5 grid grid-cols-3 items-center border">
                 <button type="button" id="navHome" onclick="switchBottomTab('home')"
-                    class="py-2 px-3 rounded-full bg-zinc-100/90 text-[#f34e11] flex flex-col items-center justify-center gap-0.5 transition">
+                    class="py-2 px-3 rounded-full spent-dock-active text-[#f34e11] flex flex-col items-center justify-center gap-0.5 transition">
                     <i data-lucide="home" class="w-5 h-5"></i>
                     <span class="text-[10px] font-bold">Asosiy</span>
                 </button>
                 <button type="button" id="navHistory" onclick="switchBottomTab('history')"
-                    class="py-2 px-3 rounded-full text-zinc-500 flex flex-col items-center justify-center gap-0.5 transition">
+                    class="py-2 px-3 rounded-full spent-subtext flex flex-col items-center justify-center gap-0.5 transition">
                     <i data-lucide="history" class="w-5 h-5"></i>
                     <span class="text-[10px] font-semibold">Tarix</span>
                 </button>
                 <button type="button" id="navAnalytics" onclick="switchBottomTab('analytics')"
-                    class="py-2 px-3 rounded-full text-zinc-500 flex flex-col items-center justify-center gap-0.5 transition">
+                    class="py-2 px-3 rounded-full spent-subtext flex flex-col items-center justify-center gap-0.5 transition">
                     <i data-lucide="pie-chart" class="w-5 h-5"></i>
                     <span class="text-[10px] font-semibold">Tahlil</span>
                 </button>
@@ -298,21 +344,21 @@
 
             <!-- Right Circular '+' Button -->
             <button type="button" onclick="openAddSheet('expense')" aria-label="Yangi amaliyot qo'shish"
-                class="spent-plus-btn w-14 h-14 rounded-full border border-white/90 flex items-center justify-center text-zinc-900 active:scale-90 transition shrink-0">
+                class="spent-plus-btn w-14 h-14 rounded-full border flex items-center justify-center active:scale-90 transition shrink-0">
                 <i data-lucide="plus" class="w-6 h-6 stroke-[2.2]"></i>
             </button>
         </div>
     </nav>
 
     <!-- Bottom Sheet Modal: Add Transaction -->
-    <div id="addTransactionModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center">
-        <div class="bg-white w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-6 shadow-2xl animate-slide-up"
+    <div id="addTransactionModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center">
+        <div class="spent-surface border-t sm:border w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-6 shadow-2xl animate-slide-up"
              style="padding-bottom: calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 1.5rem);">
-            <div class="w-10 h-1 bg-zinc-200 rounded-full mx-auto mb-4 sm:hidden"></div>
+            <div class="w-10 h-1 bg-zinc-500/30 rounded-full mx-auto mb-4 sm:hidden"></div>
 
             <div class="flex items-center justify-between mb-4">
-                <h2 class="font-display text-lg font-extrabold text-zinc-900">Yangi amaliyot</h2>
-                <button type="button" onclick="closeAddSheet()" class="w-8 h-8 rounded-full spent-pill flex items-center justify-center text-zinc-600">
+                <h2 class="font-display text-lg font-extrabold spent-text">Yangi amaliyot</h2>
+                <button type="button" onclick="closeAddSheet()" class="w-8 h-8 rounded-full spent-pill flex items-center justify-center spent-subtext">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -324,7 +370,7 @@
                         <i data-lucide="minus-circle" class="w-4 h-4"></i>
                         Chiqim
                     </button>
-                    <button type="button" id="btnTypeIncome" onclick="setTransactionType('income')" class="py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-zinc-500">
+                    <button type="button" id="btnTypeIncome" onclick="setTransactionType('income')" class="py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition spent-subtext">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i>
                         Kirim
                     </button>
@@ -335,7 +381,7 @@
                     <label for="amountInput" class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Miqdor (so'm)</label>
                     <div class="relative">
                         <input type="text" id="amountInput" inputmode="numeric" placeholder="0" required
-                            class="w-full pl-4 pr-16 py-3.5 spent-pill rounded-2xl text-xl font-extrabold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#f34e11]">
+                            class="w-full pl-4 pr-16 py-3.5 spent-pill rounded-2xl text-xl font-extrabold spent-text focus:outline-none focus:ring-2 focus:ring-[#f34e11]">
                         <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-400">so'm</span>
                     </div>
                 </div>
@@ -345,13 +391,13 @@
                     <div>
                         <label for="categorySelect" class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Kategoriya</label>
                         <select id="categorySelect" required
-                            class="w-full px-3.5 py-3 spent-pill rounded-2xl text-xs sm:text-sm font-semibold text-zinc-900 focus:outline-none">
+                            class="w-full px-3.5 py-3 spent-pill rounded-2xl text-xs sm:text-sm font-semibold spent-text focus:outline-none">
                         </select>
                     </div>
                     <div>
                         <label for="dateInput" class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Sana</label>
                         <input type="date" id="dateInput" required
-                            class="w-full px-3.5 py-3 spent-pill rounded-2xl text-xs sm:text-sm font-semibold text-zinc-900 focus:outline-none">
+                            class="w-full px-3.5 py-3 spent-pill rounded-2xl text-xs sm:text-sm font-semibold spent-text focus:outline-none">
                     </div>
                 </div>
 
@@ -359,7 +405,7 @@
                 <div>
                     <label for="descriptionInput" class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Izoh (ixtiyoriy)</label>
                     <input type="text" id="descriptionInput" placeholder="Masalan: Tushlik, Oylik maosh..."
-                        class="w-full px-4 py-3 spent-pill rounded-2xl text-sm text-zinc-900 focus:outline-none">
+                        class="w-full px-4 py-3 spent-pill rounded-2xl text-sm spent-text focus:outline-none">
                 </div>
 
                 <!-- Submit Button -->
@@ -372,15 +418,15 @@
     </div>
 
     <!-- Custom Confirmation Modal -->
-    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-[28px] max-w-xs w-full p-6 shadow-xl">
-            <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-3">
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="spent-surface border rounded-[28px] max-w-xs w-full p-6 shadow-xl">
+            <div class="w-12 h-12 rounded-full bg-rose-500/15 text-rose-500 flex items-center justify-center mx-auto mb-3">
                 <i data-lucide="alert-triangle" class="w-6 h-6"></i>
             </div>
-            <h3 class="text-base font-bold text-center text-zinc-900">Barchasini o'chirish</h3>
-            <p class="text-xs text-zinc-500 text-center mt-1.5">Barcha moliyaviy yozuvlar o'chiriladi. Davom etasizmi?</p>
+            <h3 class="text-base font-bold text-center spent-text">Barchasini o'chirish</h3>
+            <p class="text-xs spent-subtext text-center mt-1.5">Barcha moliyaviy yozuvlar o'chiriladi. Davom etasizmi?</p>
             <div class="grid grid-cols-2 gap-2.5 mt-5">
-                <button type="button" onclick="closeModal()" class="py-2.5 px-4 rounded-full spent-pill text-xs font-bold text-zinc-700">
+                <button type="button" onclick="closeModal()" class="py-2.5 px-4 rounded-full spent-pill text-xs font-bold spent-text">
                     Bekor qilish
                 </button>
                 <button type="button" id="modalConfirmBtn" class="py-2.5 px-4 rounded-full bg-rose-600 text-xs font-bold text-white">
@@ -399,9 +445,52 @@
     </div>
 
     <script>
-        // --- TELEGRAM WEB APP INTEGRATION ---
+        // --- THEME (LIGHT / DARK) & TELEGRAM WEB APP INTEGRATION ---
         const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
         let storageUserPrefix = 'guest';
+        const THEME_STORAGE_KEY = 'uz_moliya_theme_mode';
+
+        function applyTheme(theme) {
+            const isDark = theme === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+
+            const bgHex = isDark ? '#0c0c0e' : '#f7f7f8';
+            document.documentElement.style.backgroundColor = bgHex;
+            document.body.style.backgroundColor = bgHex;
+
+            const themeIcon = document.getElementById('themeIcon');
+            if (themeIcon) {
+                themeIcon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+                lucide.createIcons();
+            }
+
+            // Telegram WebView yuqori, pastki va asosiy fon ranglarini ilova mavzusi bilan birxillashtirish
+            if (tg) {
+                try {
+                    if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor(bgHex);
+                    if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor(bgHex);
+                    if (typeof tg.setBottomBarColor === 'function') tg.setBottomBarColor(bgHex);
+                } catch (_) {}
+            }
+        }
+
+        function toggleTheme() {
+            triggerHaptic('impact', 'light');
+            const nextTheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+            localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+            applyTheme(nextTheme);
+        }
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+            if (savedTheme === 'dark' || savedTheme === 'light') {
+                applyTheme(savedTheme);
+            } else if (tg && tg.colorScheme === 'dark') {
+                applyTheme('dark');
+            } else {
+                applyTheme('light');
+            }
+        }
 
         function initTelegramApp() {
             const greetingTitle = document.getElementById('greetingTitle');
@@ -435,6 +524,11 @@
                 tg.onEvent('safeAreaChanged', syncSafeAreas);
                 tg.onEvent('contentSafeAreaChanged', syncSafeAreas);
                 tg.onEvent('fullscreenChanged', syncSafeAreas);
+                tg.onEvent('themeChanged', () => {
+                    if (!localStorage.getItem(THEME_STORAGE_KEY) && tg.colorScheme) {
+                        applyTheme(tg.colorScheme);
+                    }
+                });
 
                 const user = tg.initDataUnsafe.user;
                 if (user && user.id) {
@@ -518,6 +612,7 @@
         // --- INIT ---
         document.addEventListener('DOMContentLoaded', () => {
             try {
+                initTheme();
                 initTelegramApp();
                 initPeriodSelectors();
 
@@ -578,9 +673,9 @@
 
             Object.keys(navMap).forEach(key => {
                 if (key === tab) {
-                    navMap[key].className = 'py-2 px-3 rounded-full bg-zinc-100/90 text-[#f34e11] flex flex-col items-center justify-center gap-0.5 transition';
+                    navMap[key].className = 'py-2 px-3 rounded-full spent-dock-active text-[#f34e11] flex flex-col items-center justify-center gap-0.5 transition';
                 } else {
-                    navMap[key].className = 'py-2 px-3 rounded-full text-zinc-500 flex flex-col items-center justify-center gap-0.5 transition';
+                    navMap[key].className = 'py-2 px-3 rounded-full spent-subtext flex flex-col items-center justify-center gap-0.5 transition';
                 }
             });
 
@@ -678,11 +773,11 @@
 
             if (type === 'expense') {
                 btnExpense.className = 'py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition bg-[#f34e11] text-white shadow-xs';
-                btnIncome.className = 'py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-zinc-500';
+                btnIncome.className = 'py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition spent-subtext';
                 submitBtn.className = 'w-full py-3.5 px-4 bg-[#f34e11] hover:opacity-95 active:scale-[0.99] text-white font-bold text-sm rounded-full shadow-md transition flex items-center justify-center gap-2';
             } else {
                 btnIncome.className = 'py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition bg-[#43b5f9] text-white shadow-xs';
-                btnExpense.className = 'py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-zinc-500';
+                btnExpense.className = 'py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition spent-subtext';
                 submitBtn.className = 'w-full py-3.5 px-4 bg-[#43b5f9] hover:opacity-95 active:scale-[0.99] text-white font-bold text-sm rounded-full shadow-md transition flex items-center justify-center gap-2';
             }
 
@@ -752,8 +847,8 @@
 
             Object.keys(tabs).forEach(key => {
                 tabs[key].className = key === type
-                    ? 'py-1.5 rounded-full text-xs font-semibold bg-white text-zinc-900 shadow-xs transition'
-                    : 'py-1.5 rounded-full text-xs font-semibold text-zinc-500 transition';
+                    ? 'py-1.5 rounded-full text-xs font-semibold spent-surface spent-text shadow-xs transition'
+                    : 'py-1.5 rounded-full text-xs font-semibold spent-subtext transition';
             });
 
             renderApp();
@@ -766,11 +861,11 @@
             const incBtn = document.getElementById('chartTabIncome');
 
             if (tab === 'expense') {
-                expBtn.className = 'px-3 py-1 rounded-full bg-white text-zinc-900 shadow-xs transition';
-                incBtn.className = 'px-3 py-1 rounded-full text-zinc-500 transition';
+                expBtn.className = 'px-3 py-1 rounded-full spent-surface spent-text shadow-xs transition';
+                incBtn.className = 'px-3 py-1 rounded-full spent-subtext transition';
             } else {
-                incBtn.className = 'px-3 py-1 rounded-full bg-white text-zinc-900 shadow-xs transition';
-                expBtn.className = 'px-3 py-1 rounded-full text-zinc-500 transition';
+                incBtn.className = 'px-3 py-1 rounded-full spent-surface spent-text shadow-xs transition';
+                expBtn.className = 'px-3 py-1 rounded-full spent-subtext transition';
             }
             renderAnalytics();
         }
@@ -909,7 +1004,7 @@
             if (filtered.length === 0) {
                 listContainer.innerHTML = `
                     <div class="text-center py-10">
-                        <p class="text-sm font-bold text-zinc-800">Amaliyotlar topilmadi</p>
+                        <p class="text-sm font-bold spent-text">Amaliyotlar topilmadi</p>
                         <p class="text-xs text-zinc-400 mt-1">Boshqa oyni tanlang yoki yangi yozuv qo'shing</p>
                     </div>
                 `;
@@ -923,16 +1018,16 @@
             const meta = getCategoryMeta(item.type, item.category);
             const isIncome = item.type === 'income';
             const amountClass = isIncome ? 'text-[#2896db]' : 'text-[#f34e11]';
-            const iconBg = isIncome ? 'bg-sky-50 text-[#43b5f9]' : 'bg-orange-50 text-[#f34e11]';
+            const iconBg = isIncome ? 'bg-sky-500/15 text-[#43b5f9]' : 'bg-orange-500/15 text-[#f34e11]';
 
             return `
-                <div class="flex items-center justify-between gap-3 py-2.5 px-3 rounded-2xl bg-zinc-50/80 hover:bg-zinc-100/80 transition">
+                <div class="flex items-center justify-between gap-3 py-2.5 px-3 rounded-2xl spent-row transition">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="w-10 h-10 rounded-full ${iconBg} flex items-center justify-center shrink-0">
                             <i data-lucide="${meta.icon}" class="w-4 h-4"></i>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-sm font-bold text-zinc-900 truncate">${escapeHTML(item.description || item.category)}</p>
+                            <p class="text-sm font-bold spent-text truncate">${escapeHTML(item.description || item.category)}</p>
                             <p class="text-[11px] font-medium text-zinc-400 truncate">${escapeHTML(item.category)} • ${formatDateUz(item.date)}</p>
                         </div>
                     </div>
@@ -997,12 +1092,12 @@
             const barsHTML = sortedCategories.map(cat => `
                 <div class="space-y-1">
                     <div class="flex items-center justify-between text-xs">
-                        <div class="flex items-center gap-2 font-semibold text-zinc-800">
+                        <div class="flex items-center gap-2 font-semibold spent-text">
                             <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${cat.color}"></span>
                             <span>${cat.name}</span>
                         </div>
                         <div>
-                            <span class="font-bold text-zinc-900">${formatUZS(cat.amount)}</span>
+                            <span class="font-bold spent-text">${formatUZS(cat.amount)}</span>
                             <span class="text-zinc-400 ml-1">(${cat.percent}%)</span>
                         </div>
                     </div>
@@ -1016,18 +1111,18 @@
                 <div class="flex items-center gap-4 p-3.5 spent-pill rounded-2xl">
                     <div class="relative w-24 h-24 shrink-0">
                         <svg class="w-24 h-24 -rotate-90" viewBox="0 0 96 96">
-                            <circle cx="48" cy="48" r="${radius}" fill="transparent" stroke="#d4d4d8" stroke-width="11"></circle>
+                            <circle cx="48" cy="48" r="${radius}" fill="transparent" stroke="rgba(161, 161, 170, 0.25)" stroke-width="11"></circle>
                             ${donutSegments}
                         </svg>
                         <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
                             <span class="text-[10px] font-bold text-zinc-400 uppercase">Jami</span>
-                            <span class="text-xs font-extrabold text-zinc-900">${sortedCategories.length} tur</span>
+                            <span class="text-xs font-extrabold spent-text">${sortedCategories.length} tur</span>
                         </div>
                     </div>
                     <div class="min-w-0 flex-1">
-                        <p class="text-xs text-zinc-500 font-semibold">Jami ${currentChartTab === 'expense' ? 'chiqim' : 'kirim'}</p>
-                        <p class="text-lg font-extrabold text-zinc-900 truncate mt-0.5">${formatUZS(total)}</p>
-                        <p class="text-[11px] text-zinc-500 mt-1 truncate">Eng katta: <span class="font-bold text-zinc-800">${sortedCategories[0].name}</span></p>
+                        <p class="text-xs spent-subtext font-semibold">Jami ${currentChartTab === 'expense' ? 'chiqim' : 'kirim'}</p>
+                        <p class="text-lg font-extrabold spent-text truncate mt-0.5">${formatUZS(total)}</p>
+                        <p class="text-[11px] spent-subtext mt-1 truncate">Eng katta: <span class="font-bold spent-text">${sortedCategories[0].name}</span></p>
                     </div>
                 </div>
                 <div class="space-y-3 pt-1">${barsHTML}</div>
