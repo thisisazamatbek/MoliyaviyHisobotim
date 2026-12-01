@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Moliya Hisoboti — Telegram Mini App</title>
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Telegram rang o'zgaruvchilari bilan moslashuv */
+        :root {
+            --tg-bg: #f8fafc;
+            --tg-card: #ffffff;
+            --tg-text: #0f172a;
+            --tg-hint: #64748b;
+            --tg-border: #e2e8f0;
+            --tg-accent: #4f46e5;
+            --tg-accent-text: #ffffff;
+            --tg-secondary-bg: #f1f5f9;
+        }
+
+        body {
+            background-color: var(--tg-bg);
+            color: var(--tg-text);
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+
+        .tg-card {
+            background-color: var(--tg-card);
+            border-color: var(--tg-border);
+        }
+
+        .tg-input {
+            background-color: var(--tg-secondary-bg);
+            color: var(--tg-text);
+            border-color: var(--tg-border);
+        }
+
+        .tg-muted {
+            color: var(--tg-hint);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col pb-6">
+
+    <!-- Telegram Top Bar -->
+    <header class="tg-card border-b sticky top-0 z-30 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div id="tgAvatarBadge" class="bg-indigo-600 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-base sm:text-lg font-bold leading-tight truncate">Moliya Mini App</h1>
+                        <span id="tgEnvBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 shrink-0">
+                            Telegram
+                        </span>
+                    </div>
+                    <p id="tgUserSubtitle" class="text-xs tg-muted truncate">Shaxsiy kirim va chiqimlar hisobi</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="sendSummaryToBot()" title="Hisobotni botga yuborish"
+                    class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 active:scale-95 transition shadow-sm">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Botga yuborish</span>
+                </button>
+
+                <button type="button" onclick="exportCSV()" title="CSV yuklab olish"
+                    class="p-2 text-xs font-medium rounded-xl border tg-card hover:opacity-80 active:scale-95 transition">
+                    <i data-lucide="download" class="w-4 h-4 text-indigo-600"></i>
+                </button>
+
+                <div class="relative" id="menuContainer">
+                    <button type="button" onclick="toggleActionMenu()" class="p-2 rounded-xl border tg-card hover:opacity-80 transition" title="Qo'shimcha amallar">
+                        <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                    </button>
+                    <div id="actionDropdown" class="hidden absolute right-0 mt-2 w-52 tg-card rounded-2xl shadow-lg border py-1.5 z-40">
+                        <button type="button" onclick="loadSampleData(); toggleActionMenu();" class="w-full px-4 py-2.5 text-left text-xs sm:text-sm hover:opacity-75 flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+                            Namuna ma'lumotlar
+                        </button>
+                        <button type="button" onclick="confirmClearAll(); toggleActionMenu();" class="w-full px-4 py-2.5 text-left text-xs sm:text-sm text-rose-500 hover:bg-rose-500/10 flex items-center gap-2">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            Barchasini tozalash
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex-1 w-full space-y-5">
+
+        <!-- 1. Summary Dashboard Cards -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
+            <!-- Joriy Balans -->
+            <div class="bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded-2xl p-5 shadow-md">
+                <div class="flex items-center justify-between">
+                    <span class="text-indigo-100 text-xs sm:text-sm font-medium">Joriy balans</span>
+                    <div class="bg-white/15 p-2 rounded-xl backdrop-blur-sm">
+                        <i data-lucide="landmark" class="w-5 h-5 text-white"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <p id="totalBalance" class="text-2xl sm:text-3xl font-extrabold tracking-tight">0 so'm</p>
+                </div>
+                <div class="mt-3 flex items-center gap-1.5 text-xs text-indigo-100">
+                    <span id="balanceStatusBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-white font-medium">
+                        Umumiy qoldiq
+                    </span>
+                </div>
+            </div>
+
+            <!-- Umumiy Kirim -->
+            <div class="tg-card rounded-2xl p-5 border shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="tg-muted text-xs sm:text-sm font-medium">Umumiy kirim</span>
+                    <div class="bg-emerald-500/15 text-emerald-500 p-2 rounded-xl">
+                        <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <p id="totalIncome" class="text-2xl sm:text-3xl font-bold text-emerald-500 tracking-tight">+0 so'm</p>
+                </div>
+                <div class="mt-3 text-xs tg-muted flex items-center justify-between">
+                    <span>Jami daromadlar</span>
+                    <span id="incomeCountBadge" class="font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">0 ta</span>
+                </div>
+            </div>
+
+            <!-- Umumiy Chiqim -->
+            <div class="tg-card rounded-2xl p-5 border shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="tg-muted text-xs sm:text-sm font-medium">Umumiy chiqim</span>
+                    <div class="bg-rose-500/15 text-rose-500 p-2 rounded-xl">
+                        <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <p id="totalExpense" class="text-2xl sm:text-3xl font-bold text-rose-500 tracking-tight">-0 so'm</p>
+                </div>
+                <div class="mt-3 text-xs tg-muted flex items-center justify-between">
+                    <span>Jami xarajatlar</span>
+                    <span id="expenseCountBadge" class="font-semibold text-rose-600 bg-rose-500/10 px-2 py-0.5 rounded-full">0 ta</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- Left Column (5 cols on lg): Add Form + Analytics -->
+            <div class="lg:col-span-5 space-y-5">
+
+                <!-- 2. Add Transaction Form -->
+                <div class="tg-card rounded-2xl p-5 sm:p-6 border shadow-sm">
+                    <h2 class="text-base sm:text-lg font-bold mb-4 flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-600"></i>
+                        Yangi amaliyot qo'shish
+                    </h2>
+
+                    <form id="transactionForm" class="space-y-4">
+                        <!-- Type Toggle -->
+                        <div class="grid grid-cols-2 gap-2 p-1 tg-input rounded-xl border">
+                            <button type="button" id="btnTypeExpense" onclick="setTransactionType('expense')" class="py-2.5 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition bg-rose-600 text-white shadow-sm">
+                                <i data-lucide="minus-circle" class="w-4 h-4"></i>
+                                Chiqim
+                            </button>
+                            <button type="button" id="btnTypeIncome" onclick="setTransactionType('income')" class="py-2.5 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition tg-muted">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                                Kirim
+                            </button>
+                        </div>
+
+                        <!-- Amount Input -->
+                        <div>
+                            <label for="amountInput" class="block text-xs font-semibold tg-muted uppercase tracking-wider mb-1.5">Miqdor (so'm)</label>
+                            <div class="relative">
+                                <input type="text" id="amountInput" inputmode="numeric" placeholder="0" required
+                                    class="w-full pl-4 pr-16 py-3 tg-input border rounded-xl text-lg font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold tg-muted">so'm</span>
+                            </div>
+                        </div>
+
+                        <!-- Category & Date Row -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="categorySelect" class="block text-xs font-semibold tg-muted uppercase tracking-wider mb-1.5">Kategoriya</label>
+                                <select id="categorySelect" required
+                                    class="w-full px-3.5 py-2.5 tg-input border rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                                    <!-- Dynamic options -->
+                                </select>
+                            </div>
+                            <div>
+                                <label for="dateInput" class="block text-xs font-semibold tg-muted uppercase tracking-wider mb-1.5">Sana</label>
+                                <input type="date" id="dateInput" required
+                                    class="w-full px-3.5 py-2.5 tg-input border rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                            </div>
+                        </div>
+
+                        <!-- Description Input -->
+                        <div>
+                            <label for="descriptionInput" class="block text-xs font-semibold tg-muted uppercase tracking-wider mb-1.5">Izoh (ixtiyoriy)</label>
+                            <input type="text" id="descriptionInput" placeholder="Masalan: Tushlik, Oylik maosh..."
+                                class="w-full px-4 py-2.5 tg-input border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" id="submitBtn" class="w-full py-3 px-4 bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-semibold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                            <i data-lucide="check" class="w-4 h-4"></i>
+                            <span>Amaliyotni saqlash</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 3. Data Visualization & Category Breakdown -->
+                <div class="tg-card rounded-2xl p-5 sm:p-6 border shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">
+                            <i data-lucide="pie-chart" class="w-5 h-5 text-indigo-600"></i>
+                            Tahlil va ulushlar
+                        </h2>
+                        <div class="inline-flex tg-input border p-0.5 rounded-lg text-xs font-semibold">
+                            <button type="button" id="chartTabExpense" onclick="setChartTab('expense')" class="px-2.5 py-1 rounded-md bg-indigo-600 text-white shadow-sm transition">Chiqimlar</button>
+                            <button type="button" id="chartTabIncome" onclick="setChartTab('income')" class="px-2.5 py-1 rounded-md tg-muted transition">Kirimlar</button>
+                        </div>
+                    </div>
+
+                    <div id="analyticsContent" class="space-y-4">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column (7 cols on lg): Filters & Transaction History -->
+            <div class="lg:col-span-7 tg-card rounded-2xl p-5 sm:p-6 border shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b" style="border-color: var(--tg-border);">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">
+                            <i data-lucide="history" class="w-5 h-5 text-indigo-600"></i>
+                            Amaliyotlar tarixi
+                        </h2>
+                        <p id="historySubtitle" class="text-xs tg-muted mt-0.5">Barcha kirim va chiqimlar ro'yxati</p>
+                    </div>
+
+                    <!-- Type Filter Pills -->
+                    <div class="inline-flex tg-input border p-1 rounded-xl self-start sm:self-auto">
+                        <button type="button" onclick="setFilterType('all')" id="filterAll" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition">Barchasi</button>
+                        <button type="button" onclick="setFilterType('income')" id="filterIncome" class="px-3 py-1.5 rounded-lg text-xs font-semibold tg-muted transition">Kirimlar</button>
+                        <button type="button" onclick="setFilterType('expense')" id="filterExpense" class="px-3 py-1.5 rounded-lg text-xs font-semibold tg-muted transition">Chiqimlar</button>
+                    </div>
+                </div>
+
+                <!-- Search & Month Filter Bar -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 my-4">
+                    <div class="sm:col-span-7 relative">
+                        <i data-lucide="search" class="w-4 h-4 tg-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="searchInput" oninput="renderApp()" placeholder="Izoh yoki kategoriya bo'yicha qidirish..."
+                            class="w-full pl-9 pr-3.5 py-2 tg-input border rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                    </div>
+                    <div class="sm:col-span-5 flex items-center gap-2">
+                        <input type="month" id="monthFilter" onchange="renderApp()"
+                            class="w-full px-3 py-2 tg-input border rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        <button type="button" id="clearMonthBtn" onclick="clearMonthFilter()" title="Oy filtrini tozalash" class="hidden p-2 tg-muted hover:opacity-80 tg-input border rounded-xl">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Transaction List Container -->
+                <div id="transactionList" class="space-y-2.5 max-h-[650px] overflow-y-auto pr-1">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="tg-card rounded-2xl max-w-sm w-full p-6 shadow-xl border">
+            <div class="w-12 h-12 rounded-full bg-rose-500/15 text-rose-500 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 id="modalTitle" class="text-lg font-bold text-center">Barchasini o'chirish</h3>
+            <p id="modalMessage" class="text-sm tg-muted text-center mt-2">Haqiqatan ham barcha moliyaviy yozuvlarni o'chirib tashlamoqchimisiz? Bu amalni ortga qaytarib bo'lmaydi.</p>
+            <div class="grid grid-cols-2 gap-3 mt-6">
+                <button type="button" onclick="closeModal()" class="py-2.5 px-4 rounded-xl border text-sm font-semibold hover:opacity-80 transition">
+                    Bekor qilish
+                </button>
+                <button type="button" id="modalConfirmBtn" class="py-2.5 px-4 rounded-xl bg-rose-600 text-sm font-semibold text-white hover:bg-rose-700 transition">
+                    Ha, o'chirish
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
+            <i id="toastIcon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toastText">Amaliyot saqlandi</span>
+        </div>
+    </div>
+
+    <script>
+        // --- TELEGRAM WEB APP INTEGRATION ---
+        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        let storageUserPrefix = 'guest';
+
+        function initTelegramApp() {
+            const badge = document.getElementById('tgEnvBadge');
+            const subtitle = document.getElementById('tgUserSubtitle');
+            const avatarBadge = document.getElementById('tgAvatarBadge');
+
+            if (!tg || !tg.initDataUnsafe) {
+                badge.textContent = 'Brauzer rejimi';
+                return;
+            }
+
+            try {
+                tg.ready();
+                tg.expand();
+
+                // Apply Telegram color scheme & theme parameters
+                applyTelegramTheme();
+                tg.onEvent('themeChanged', applyTelegramTheme);
+
+                // Foydalanuvchi ma'lumotlarini olish
+                const user = tg.initDataUnsafe.user;
+                if (user && user.id) {
+                    storageUserPrefix = `tg_${user.id}`;
+                    const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ');
+                    subtitle.textContent = user.username ? `${fullName} (@${user.username})` : fullName;
+
+                    const initials = (user.first_name || 'U').slice(0, 1).toUpperCase();
+                    avatarBadge.textContent = initials;
+                    badge.textContent = 'Mini App';
+                } else {
+                    badge.textContent = 'Telegram';
+                }
+
+                // Telegram MainButton sozlamalari (hisobotni botga yuborish uchun)
+                if (tg.MainButton) {
+                    tg.MainButton.setText("HISOBOTNI BOTGA YUBORISH");
+                    tg.MainButton.onClick(sendSummaryToBot);
+                    tg.MainButton.show();
+                }
+            } catch (err) {
+                console.error('Telegram WebApp ishga tushirishda xatolik:', err);
+            }
+        }
+
+        function applyTelegramTheme() {
+            if (!tg || !tg.themeParams) return;
+            const tp = tg.themeParams;
+            const root = document.documentElement;
+
+            if (tp.bg_color) root.style.setProperty('--tg-bg', tp.bg_color);
+            if (tp.secondary_bg_color) {
+                root.style.setProperty('--tg-card', tp.secondary_bg_color);
+                root.style.setProperty('--tg-secondary-bg', tp.bg_color || '#f1f5f9');
+            }
+            if (tp.text_color) root.style.setProperty('--tg-text', tp.text_color);
+            if (tp.hint_color) root.style.setProperty('--tg-hint', tp.hint_color);
+            if (tp.button_color) root.style.setProperty('--tg-accent', tp.button_color);
+            if (tp.button_text_color) root.style.setProperty('--tg-accent-text', tp.button_text_color);
+        }
+
+        function triggerHaptic(type = 'impact', style = 'light') {
+            if (!tg || !tg.HapticFeedback) return;
+            try {
+                if (type === 'notification') {
+                    tg.HapticFeedback.notificationOccurred(style); // 'success', 'warning', 'error'
+                } else {
+                    tg.HapticFeedback.impactOccurred(style); // 'light', 'medium', 'heavy'
+                }
+            } catch (_) {}
+        }
+
+        function sendSummaryToBot() {
+            let incomeSum = 0;
+            let expenseSum = 0;
+            transactions.forEach(t => {
+                if (t.type === 'income') incomeSum += t.amount;
+                else expenseSum += t.amount;
+            });
+            const balance = incomeSum - expenseSum;
+
+            const payload = {
+                action: 'finance_summary',
+                generated_at: new Date().toISOString(),
+                balance,
+                total_income: incomeSum,
+                total_expense: expenseSum,
+                transactions_count: transactions.length,
+                recent_transactions: transactions.slice(0, 10)
+            };
+
+            if (tg && tg.initData) {
+                triggerHaptic('notification', 'success');
+                tg.sendData(JSON.stringify(payload));
+            } else {
+                showToast("Hisobot tayyorlandi! Telegram ichida ochilsa botga yuboriladi.");
+            }
+        }
+
+        // --- CONFIGURATION & CATEGORIES ---
+        function getStorageKey() {
+            return `uz_moliya_tg_v1_${storageUserPrefix}`;
+        }
+
+        const CATEGORIES = {
+            income: [
+                { name: 'Ish haqi', icon: 'briefcase', color: '#10b981' },
+                { name: 'Biznes / Savdo', icon: 'store', color: '#059669' },
+                { name: 'Freelance', icon: 'laptop', color: '#0d9488' },
+                { name: 'Bonus', icon: 'gift', color: '#3b82f6' },
+                { name: 'Boshqa kirim', icon: 'plus-circle', color: '#6366f1' }
+            ],
+            expense: [
+                { name: 'Oziq-ovqat', icon: 'shopping-bag', color: '#f43f5e' },
+                { name: "Transport / Yoqilg'i", icon: 'car', color: '#f97316' },
+                { name: "Kommunal to'lovlar", icon: 'zap', color: '#eab308' },
+                { name: 'Ijara', icon: 'home', color: '#8b5cf6' },
+                { name: "Sog'liqni saqlash", icon: 'heart-pulse', color: '#ec4899' },
+                { name: 'Kiyim-kechak', icon: 'shirt', color: '#06b6d4' },
+                { name: "Ko'ngilochar", icon: 'film', color: '#6366f1' },
+                { name: 'Boshqa chiqim', icon: 'more-horizontal', color: '#64748b' }
+            ]
+        };
+
+        // --- APPLICATION STATE ---
+        let transactions = [];
+        let currentFormType = 'expense';
+        let currentFilterType = 'all';
+        let currentChartTab = 'expense';
+        let modalCallback = null;
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                initTelegramApp();
+
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('dateInput').value = today;
+
+                const saved = localStorage.getItem(getStorageKey());
+                if (saved !== null) {
+                    transactions = JSON.parse(saved);
+                } else {
+                    loadSampleData(false);
+                }
+
+                setTransactionType('expense');
+                setupAmountFormatter();
+                setupFormSubmit();
+
+                document.addEventListener('click', (e) => {
+                    const menu = document.getElementById('menuContainer');
+                    if (menu && !menu.contains(e.target)) {
+                        document.getElementById('actionDropdown').classList.add('hidden');
+                    }
+                });
+
+                renderApp();
+            } catch (error) {
+                console.error('Ilovani yuklashda xatolik:', error);
+            }
+        });
+
+        // --- HELPER FUNCTIONS ---
+        function formatUZS(amount, showSign = false, type = 'income') {
+            const num = Math.abs(Math.round(Number(amount) || 0));
+            const formatted = num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            if (!showSign) return `${formatted} so'm`;
+            return type === 'income' ? `+${formatted} so'm` : `-${formatted} so'm`;
+        }
+
+        function formatDateUz(dateStr) {
+            if (!dateStr) return '';
+            const months = [
+                'Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun',
+                'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'
+            ];
+            const [year, month, day] = dateStr.split('-');
+            const monthName = months[parseInt(month, 10) - 1] || month;
+            return `${parseInt(day, 10)}-${monthName}, ${year}`;
+        }
+
+        function getCategoryMeta(type, categoryName) {
+            const list = CATEGORIES[type] || [];
+            return list.find(c => c.name === categoryName) || {
+                name: categoryName,
+                icon: type === 'income' ? 'arrow-down-left' : 'arrow-up-right',
+                color: type === 'income' ? '#10b981' : '#f43f5e'
+            };
+        }
+
+        function saveTransactions() {
+            try {
+                localStorage.setItem(getStorageKey(), JSON.stringify(transactions));
+            } catch (e) {
+                console.error('LocalStorage xatoligi:', e);
+            }
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const text = document.getElementById('toastText');
+            const icon = document.getElementById('toastIcon');
+
+            text.textContent = message;
+            icon.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle-2');
+            icon.className = isError ? 'w-4 h-4 text-rose-400' : 'w-4 h-4 text-emerald-400';
+            lucide.createIcons();
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2800);
+        }
+
+        // --- SAMPLE DATA ---
+        function loadSampleData(notify = true) {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const day = (d) => `${yyyy}-${mm}-${String(Math.min(d, now.getDate() || 1)).padStart(2, '0')}`;
+
+            transactions = [
+                {
+                    id: Date.now() + 1,
+                    type: 'income',
+                    amount: 6500000,
+                    category: 'Ish haqi',
+                    description: 'Asosiy oylik maosh',
+                    date: day(1)
+                },
+                {
+                    id: Date.now() + 2,
+                    type: 'expense',
+                    amount: 485000,
+                    category: 'Oziq-ovqat',
+                    description: 'Haftalik ro‘zg‘or xaridi',
+                    date: day(2)
+                },
+                {
+                    id: Date.now() + 3,
+                    type: 'expense',
+                    amount: 320000,
+                    category: "Kommunal to'lovlar",
+                    description: 'Elektr va internet to‘lovi',
+                    date: day(3)
+                },
+                {
+                    id: Date.now() + 4,
+                    type: 'income',
+                    amount: 1450000,
+                    category: 'Freelance',
+                    description: 'Telegram bot va mini ilova loyihasi',
+                    date: day(4)
+                }
+            ];
+
+            saveTransactions();
+            renderApp();
+            if (notify) {
+                triggerHaptic('notification', 'success');
+                showToast("Namuna ma'lumotlar yuklandi");
+            }
+        }
+
+        // --- FORM INTERACTIONS ---
+        function setTransactionType(type) {
+            triggerHaptic('impact', 'light');
+            currentFormType = type;
+            const btnExpense = document.getElementById('btnTypeExpense');
+            const btnIncome = document.getElementById('btnTypeIncome');
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (type === 'expense') {
+                btnExpense.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition bg-rose-600 text-white shadow-sm';
+                btnIncome.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition tg-muted';
+                submitBtn.className = 'w-full py-3 px-4 bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-semibold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2';
+            } else {
+                btnIncome.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition bg-emerald-600 text-white shadow-sm';
+                btnExpense.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition tg-muted';
+                submitBtn.className = 'w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2';
+            }
+
+            const select = document.getElementById('categorySelect');
+            select.innerHTML = CATEGORIES[type]
+                .map(cat => `<option value="${cat.name}">${cat.name}</option>`)
+                .join('');
+        }
+
+        function setupAmountFormatter() {
+            const amountInput = document.getElementById('amountInput');
+            amountInput.addEventListener('input', (e) => {
+                const rawDigits = e.target.value.replace(/\D/g, '');
+                if (!rawDigits) {
+                    e.target.value = '';
+                    return;
+                }
+                e.target.value = rawDigits.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            });
+        }
+
+        function setupFormSubmit() {
+            const form = document.getElementById('transactionForm');
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const rawAmount = document.getElementById('amountInput').value.replace(/\s+/g, '');
+                const amount = parseInt(rawAmount, 10);
+                const category = document.getElementById('categorySelect').value;
+                const date = document.getElementById('dateInput').value;
+                const description = document.getElementById('descriptionInput').value.trim();
+
+                if (!amount || amount <= 0) {
+                    triggerHaptic('notification', 'error');
+                    showToast("Iltimos, to'g'ri summani kiriting!", true);
+                    return;
+                }
+
+                const newItem = {
+                    id: Date.now(),
+                    type: currentFormType,
+                    amount,
+                    category,
+                    description: description || category,
+                    date: date || new Date().toISOString().split('T')[0]
+                };
+
+                transactions.unshift(newItem);
+                saveTransactions();
+
+                document.getElementById('amountInput').value = '';
+                document.getElementById('descriptionInput').value = '';
+
+                renderApp();
+                triggerHaptic('notification', 'success');
+                showToast(currentFormType === 'income' ? "Kirim qo'shildi" : "Chiqim qo'shildi");
+            });
+        }
+
+        function deleteTransaction(id) {
+            triggerHaptic('impact', 'medium');
+            transactions = transactions.filter(t => t.id !== id);
+            saveTransactions();
+            renderApp();
+            showToast("Yozuv o'chirildi");
+        }
+
+        // --- FILTERS & CONTROLS ---
+        function setFilterType(type) {
+            triggerHaptic('impact', 'light');
+            currentFilterType = type;
+            const tabs = {
+                all: document.getElementById('filterAll'),
+                income: document.getElementById('filterIncome'),
+                expense: document.getElementById('filterExpense')
+            };
+
+            Object.keys(tabs).forEach(key => {
+                if (key === type) {
+                    tabs[key].className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition';
+                } else {
+                    tabs[key].className = 'px-3 py-1.5 rounded-lg text-xs font-semibold tg-muted transition';
+                }
+            });
+
+            renderApp();
+        }
+
+        function setChartTab(tab) {
+            triggerHaptic('impact', 'light');
+            currentChartTab = tab;
+            const expBtn = document.getElementById('chartTabExpense');
+            const incBtn = document.getElementById('chartTabIncome');
+
+            if (tab === 'expense') {
+                expBtn.className = 'px-2.5 py-1 rounded-md bg-indigo-600 text-white shadow-sm transition';
+                incBtn.className = 'px-2.5 py-1 rounded-md tg-muted transition';
+            } else {
+                incBtn.className = 'px-2.5 py-1 rounded-md bg-indigo-600 text-white shadow-sm transition';
+                expBtn.className = 'px-2.5 py-1 rounded-md tg-muted transition';
+            }
+
+            renderAnalytics();
+        }
+
+        function clearMonthFilter() {
+            document.getElementById('monthFilter').value = '';
+            renderApp();
+        }
+
+        function toggleActionMenu() {
+            document.getElementById('actionDropdown').classList.toggle('hidden');
+        }
+
+        // --- MODAL MANAGEMENT ---
+        function confirmClearAll() {
+            if (transactions.length === 0) {
+                showToast("Ro'yxat allaqachon bo'sh", true);
+                return;
+            }
+            triggerHaptic('notification', 'warning');
+            modalCallback = () => {
+                transactions = [];
+                saveTransactions();
+                renderApp();
+                closeModal();
+                showToast("Barcha ma'lumotlar tozalandi");
+            };
+            document.getElementById('confirmModal').classList.remove('hidden');
+            document.getElementById('modalConfirmBtn').onclick = modalCallback;
+        }
+
+        function closeModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+            modalCallback = null;
+        }
+
+        // --- CSV EXPORT ---
+        function exportCSV() {
+            if (transactions.length === 0) {
+                showToast("Eksport qilish uchun ma'lumot yo'q", true);
+                return;
+            }
+
+            const headers = ['Sana', 'Turi', 'Kategoriya', 'Izoh', "Miqdor (so'm)"];
+            const rows = transactions.map(t => [
+                t.date,
+                t.type === 'income' ? 'Kirim' : 'Chiqim',
+                `"${t.category.replace(/"/g, '""')}"`,
+                `"${(t.description || '').replace(/"/g, '""')}"`,
+                t.type === 'income' ? t.amount : -t.amount
+            ]);
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            const today = new Date().toISOString().split('T')[0];
+            link.href = url;
+            link.download = `TG_Moliya_Hisobot_${today}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            triggerHaptic('notification', 'success');
+            showToast("CSV hisobot yuklab olindi");
+        }
+
+        // --- RENDERING ---
+        function getFilteredTransactions() {
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+            const monthFilter = document.getElementById('monthFilter').value;
+
+            const clearBtn = document.getElementById('clearMonthBtn');
+            if (monthFilter) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            return transactions
+                .filter(t => {
+                    if (currentFilterType !== 'all' && t.type !== currentFilterType) return false;
+                    if (monthFilter && !t.date.startsWith(monthFilter)) return false;
+                    if (searchQuery) {
+                        const matchDesc = (t.description || '').toLowerCase().includes(searchQuery);
+                        const matchCat = (t.category || '').toLowerCase().includes(searchQuery);
+                        if (!matchDesc && !matchCat) return false;
+                    }
+                    return true;
+                })
+                .sort((a, b) => new Date(b.date) - new Date(a.date) || b.id - a.id);
+        }
+
+        function renderSummary() {
+            let incomeSum = 0;
+            let expenseSum = 0;
+            let incomeCount = 0;
+            let expenseCount = 0;
+
+            transactions.forEach(t => {
+                if (t.type === 'income') {
+                    incomeSum += t.amount;
+                    incomeCount++;
+                } else {
+                    expenseSum += t.amount;
+                    expenseCount++;
+                }
+            });
+
+            const balance = incomeSum - expenseSum;
+            document.getElementById('totalBalance').textContent = (balance < 0 ? '-' : '') + formatUZS(balance);
+            document.getElementById('totalIncome').textContent = `+${formatUZS(incomeSum)}`;
+            document.getElementById('totalExpense').textContent = `-${formatUZS(expenseSum)}`;
+            document.getElementById('incomeCountBadge').textContent = `${incomeCount} ta`;
+            document.getElementById('expenseCountBadge').textContent = `${expenseCount} ta`;
+
+            const statusBadge = document.getElementById('balanceStatusBadge');
+            if (balance > 0) statusBadge.textContent = 'Ijobiy balans';
+            else if (balance < 0) statusBadge.textContent = 'Manfiy balans';
+            else statusBadge.textContent = 'Umumiy qoldiq';
+        }
+
+        function renderAnalytics() {
+            const container = document.getElementById('analyticsContent');
+            const filteredByType = transactions.filter(t => t.type === currentChartTab);
+            const total = filteredByType.reduce((acc, item) => acc + item.amount, 0);
+
+            if (filteredByType.length === 0 || total === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-4 tg-input rounded-xl border border-dashed">
+                        <p class="text-sm font-medium tg-muted">Hozircha ${currentChartTab === 'expense' ? 'chiqimlar' : 'kirimlar'} bo'yicha ma'lumot yo'q</p>
+                        <p class="text-xs tg-muted mt-1 opacity-75">Tahlilni ko'rish uchun yangi amaliyot qo'shing</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const grouped = {};
+            filteredByType.forEach(t => {
+                grouped[t.category] = (grouped[t.category] || 0) + t.amount;
+            });
+
+            const sortedCategories = Object.entries(grouped)
+                .map(([name, amount]) => {
+                    const meta = getCategoryMeta(currentChartTab, name);
+                    return {
+                        name,
+                        amount,
+                        percent: Math.round((amount / total) * 100),
+                        exactPercent: (amount / total) * 100,
+                        color: meta.color,
+                        icon: meta.icon
+                    };
+                })
+                .sort((a, b) => b.amount - a.amount);
+
+            const radius = 36;
+            const circumference = 2 * Math.PI * radius;
+            let cumulativePercent = 0;
+
+            const donutSegments = sortedCategories.map(cat => {
+                const strokeDasharray = `${(cat.exactPercent / 100) * circumference} ${circumference}`;
+                const strokeDashoffset = -((cumulativePercent / 100) * circumference);
+                cumulativePercent += cat.exactPercent;
+                return `<circle cx="48" cy="48" r="${radius}" fill="transparent" stroke="${cat.color}" stroke-width="11"
+                            stroke-dasharray="${strokeDasharray}" stroke-dashoffset="${strokeDashoffset}"
+                            class="transition-all duration-500"></circle>`;
+            }).join('');
+
+            const barsHTML = sortedCategories.map(cat => `
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs sm:text-sm">
+                        <div class="flex items-center gap-2 font-medium">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${cat.color}"></span>
+                            <span>${cat.name}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="font-bold">${formatUZS(cat.amount)}</span>
+                            <span class="text-xs tg-muted ml-1">(${cat.percent}%)</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-2 tg-input rounded-full overflow-hidden">
+                        <div class="h-full rounded-full transition-all duration-500" style="width: ${Math.max(cat.exactPercent, 2)}%; background-color: ${cat.color}"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="flex items-center gap-4 p-3.5 tg-input rounded-xl border">
+                    <div class="relative w-24 h-24 shrink-0">
+                        <svg class="w-24 h-24 -rotate-90" viewBox="0 0 96 96">
+                            <circle cx="48" cy="48" r="${radius}" fill="transparent" stroke="#cbd5e1" stroke-opacity="0.35" stroke-width="11"></circle>
+                            ${donutSegments}
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                            <span class="text-[10px] font-semibold tg-muted uppercase">Jami</span>
+                            <span class="text-xs font-extrabold">${sortedCategories.length} tur</span>
+                        </div>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs tg-muted font-medium">Jami ${currentChartTab === 'expense' ? 'chiqim' : 'kirim'}</p>
+                        <p class="text-lg sm:text-xl font-extrabold truncate mt-0.5">${formatUZS(total)}</p>
+                        <p class="text-xs tg-muted mt-1 truncate">Eng katta: <span class="font-semibold">${sortedCategories[0].name} (${sortedCategories[0].percent}%)</span></p>
+                    </div>
+                </div>
+                <div class="space-y-3 pt-1">
+                    ${barsHTML}
+                </div>
+            `;
+        }
+
+        function renderTransactionList() {
+            const listContainer = document.getElementById('transactionList');
+            const subtitle = document.getElementById('historySubtitle');
+            const filtered = getFilteredTransactions();
+
+            subtitle.textContent = `Ko'rsatilmoqda: ${filtered.length} ta amaliyot`;
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="text-center py-12 px-4">
+                        <div class="w-14 h-14 tg-input tg-muted rounded-2xl flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="receipt" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-sm font-bold">Hech qanday amaliyot topilmadi</h3>
+                        <p class="text-xs tg-muted mt-1 max-w-xs mx-auto">Yangi kirim yoki chiqim qo'shing yoki filtrlarni o'zgartiring.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = filtered.map(item => {
+                const meta = getCategoryMeta(item.type, item.category);
+                const isIncome = item.type === 'income';
+                const amountClass = isIncome ? 'text-emerald-500' : 'text-rose-500';
+                const badgeBg = isIncome ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500';
+
+                return `
+                    <div class="group flex items-center justify-between gap-3 p-3.5 rounded-xl border tg-card hover:opacity-95 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl ${badgeBg} flex items-center justify-center shrink-0">
+                                <i data-lucide="${meta.icon}" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold truncate">${escapeHTML(item.description || item.category)}</p>
+                                <div class="flex items-center gap-2 text-xs tg-muted mt-0.5 flex-wrap">
+                                    <span class="font-medium tg-input px-2 py-0.5 rounded-md">${escapeHTML(item.category)}</span>
+                                    <span>•</span>
+                                    <span>${formatDateUz(item.date)}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                            <span class="text-sm sm:text-base font-extrabold ${amountClass} whitespace-nowrap">
+                                ${formatUZS(item.amount, true, item.type)}
+                            </span>
+                            <button type="button" onclick="deleteTransaction(${item.id})" title="O'chirish"
+                                class="p-2 tg-muted hover:text-rose-500 hover:bg-rose-500/10 rounded-lg transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function renderApp() {
+            renderSummary();
+            renderAnalytics();
+            renderTransactionList();
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
