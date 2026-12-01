@@ -2,18 +2,21 @@
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Moliya Hisoboti — Telegram Mini App</title>
-    <!-- Telegram Web App SDK -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Moliyaviy Hisobotim — Telegram Mini App</title>
+    <!-- Telegram Mini App SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Plus Jakarta Sans & Inter Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -25,274 +28,315 @@
         }
     </script>
     <style>
-        /* Spent uslubidagi yorug' va qora (Dark Mode) minimalistik palitra */
         :root {
-            --tg-bg: #f7f7f8;
-            --tg-card: #ffffff;
-            --tg-pill: #ededef;
-            --tg-row: #f8f8fa;
-            --tg-text: #111113;
-            --tg-subtext: #52525b;
-            --tg-hint: #71717a;
-            --tg-border: #ececee;
-            --tg-accent: #f2541b;
-            --tg-dock-bg: rgba(255, 255, 255, 0.92);
-            --tg-dock-border: rgba(255, 255, 255, 0.85);
-            --tg-dock-active: #f4f4f5;
+            --bg-app: #f7f7f7;
+            --bg-surface: #ffffff;
+            --bg-pill: #efefef;
+            --bg-row: #f8f8f9;
+            --text-primary: #141416;
+            --text-secondary: #6e6e73;
+            --border-color: rgba(0, 0, 0, 0.04);
+            --dock-bg: rgba(255, 255, 255, 0.94);
+            --dock-active: #f2f2f3;
+            --tg-safe-top: var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px));
+            --tg-content-top: var(--tg-content-safe-area-inset-top, 0px);
+            --tg-safe-bottom: var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
         }
 
         html.dark {
-            --tg-bg: #0c0c0e;
-            --tg-card: #161619;
-            --tg-pill: #222226;
-            --tg-row: #1d1d21;
-            --tg-text: #f4f4f5;
-            --tg-subtext: #a1a1aa;
-            --tg-hint: #71717a;
-            --tg-border: #27272a;
-            --tg-dock-bg: rgba(24, 24, 28, 0.92);
-            --tg-dock-border: rgba(255, 255, 255, 0.08);
-            --tg-dock-active: #27272c;
+            --bg-app: #0f0f11;
+            --bg-surface: #1a1a1e;
+            --bg-pill: #26262b;
+            --bg-row: #222227;
+            --text-primary: #f5f5f7;
+            --text-secondary: #9a9aa1;
+            --border-color: rgba(255, 255, 255, 0.07);
+            --dock-bg: rgba(28, 28, 32, 0.94);
+            --dock-active: #2e2e34;
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
         }
 
         html, body {
-            background-color: var(--tg-bg);
-            color: var(--tg-text);
+            background-color: var(--bg-app);
+            color: var(--text-primary);
             margin: 0;
             padding: 0;
             width: 100%;
-            min-height: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overscroll-behavior-y: contain;
             transition: background-color 0.25s ease, color 0.25s ease;
         }
 
-        body {
-            min-height: 100vh;
-            min-height: 100dvh;
-            min-height: var(--tg-viewport-stable-height, 100dvh);
-            padding-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
-            padding-bottom: calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 6.5rem);
-            -webkit-tap-highlight-color: transparent;
-            overscroll-behavior-y: contain;
+        /* Telegram Fullscreen Top Safe Spacing */
+        .app-top-spacer {
+            padding-top: calc(var(--tg-safe-top) + var(--tg-content-top) + 12px);
+        }
+
+        .app-bottom-spacer {
+            padding-bottom: calc(116px + var(--tg-safe-bottom));
+        }
+
+        .dock-bottom-position {
+            bottom: calc(14px + var(--tg-safe-bottom));
         }
 
         .spent-surface {
-            background-color: var(--tg-card);
-            border-color: var(--tg-border);
-        }
-
-        .spent-row {
-            background-color: var(--tg-row);
-        }
-
-        .spent-text {
-            color: var(--tg-text);
-        }
-
-        .spent-subtext {
-            color: var(--tg-subtext);
-        }
-
-        .spent-card-expense {
-            background: linear-gradient(135deg, #f34e11 0%, #f56f36 55%, #e6612b 100%);
-        }
-
-        .spent-card-income {
-            background: linear-gradient(135deg, #43b5f9 0%, #6ac6fc 60%, #7bcbfb 100%);
-        }
-
-        .spent-card-total {
-            background: linear-gradient(135deg, #a6a6a8 0%, #b5b5b7 60%, #c0c0c2 100%);
-        }
-
-        html.dark .spent-card-total {
-            background: linear-gradient(135deg, #2b2b30 0%, #36363c 60%, #404047 100%);
+            background-color: var(--bg-surface);
+            border-color: var(--border-color);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
         }
 
         .spent-pill {
-            background-color: var(--tg-pill);
-            color: var(--tg-text);
+            background-color: var(--bg-pill);
+            transition: background-color 0.2s ease;
         }
 
-        .spent-dock {
-            background: var(--tg-dock-bg);
-            border-color: var(--tg-dock-border);
+        .spent-row {
+            background-color: var(--bg-row);
+            transition: background-color 0.2s ease;
+        }
+
+        .spent-text {
+            color: var(--text-primary);
+        }
+
+        .spent-subtext {
+            color: var(--text-secondary);
+        }
+
+        /* Gradient Cards */
+        .card-orange {
+            background: linear-gradient(155deg, #f34e11 0%, #f5682a 55%, #eb7a47 100%);
+            box-shadow: 0 12px 26px -10px rgba(243, 78, 17, 0.42);
+        }
+
+        .card-blue {
+            background: linear-gradient(155deg, #43b5f9 0%, #61c2fb 55%, #75b9e6 100%);
+            box-shadow: 0 12px 26px -10px rgba(67, 181, 249, 0.42);
+        }
+
+        .card-grey {
+            background: linear-gradient(155deg, #9d9d9f 0%, #adadB0 55%, #b8b8ba 100%);
+            box-shadow: 0 12px 26px -10px rgba(130, 130, 135, 0.28);
+        }
+
+        html.dark .card-grey {
+            background: linear-gradient(155deg, #323238 0%, #3d3d45 55%, #464650 100%);
+            box-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Floating Dock */
+        .floating-dock {
+            background: var(--dock-bg);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.14), 0 2px 8px -2px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 10px 32px rgba(0, 0, 0, 0.10);
+            border: 1px solid var(--border-color);
         }
 
-        .spent-dock-active {
-            background-color: var(--tg-dock-active);
+        .dock-pill-active {
+            background-color: var(--dock-active);
         }
 
-        .spent-plus-btn {
-            background: var(--tg-dock-bg);
-            border-color: var(--tg-dock-border);
-            color: var(--tg-text);
-            backdrop-filter: blur(16px);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.16), 0 2px 6px -1px rgba(0, 0, 0, 0.06);
+        /* Custom Scrollbar Hide */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
         }
-
-        .spent-dot {
-            background-color: var(--tg-text);
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
     </style>
 </head>
-<body class="font-sans antialiased w-full overflow-x-hidden flex flex-col">
+<body class="antialiased selection:bg-orange-500/20">
 
-    <!-- Main Mobile-First Container -->
-    <div class="max-w-md mx-auto w-full px-5 pt-3 flex-1 flex flex-col">
+    <!-- Main App Container -->
+    <div id="appContainer" class="max-w-md mx-auto px-5 app-top-spacer app-bottom-spacer min-h-[100dvh]">
 
-        <!-- Top Brand Header (Spent Style) -->
-        <header class="flex items-center justify-between py-2">
-            <div class="flex items-center gap-2">
-                <span class="font-display text-2xl font-extrabold tracking-tight spent-text">Moliyaviy Hisobotim</span>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <!-- Dark / Light Theme Toggle Button -->
-                <button type="button" id="themeToggleBtn" onclick="toggleTheme()" title="Mavzuni o'zgartirish"
-                    class="w-11 h-11 rounded-full spent-surface shadow-sm border flex items-center justify-center active:scale-95 transition">
-                    <i id="themeIcon" data-lucide="moon" class="w-5 h-5 spent-text"></i>
+        <!-- Top Brand Bar -->
+        <header class="flex items-center justify-between gap-2">
+            <h1 class="font-display text-[21px] sm:text-2xl font-extrabold tracking-tight spent-text truncate">
+                Moliyaviy Hisobotim
+            </h1>
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Dark / Light Theme Toggle -->
+                <button id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Mavzuni o'zgartirish"
+                    class="w-10 h-10 rounded-full spent-surface border shadow-xs flex items-center justify-center active:scale-95 transition">
+                    <i id="themeIconSun" data-lucide="sun" class="w-4 h-4 text-amber-400 hidden"></i>
+                    <i id="themeIconMoon" data-lucide="moon" class="w-4 h-4 spent-text"></i>
                 </button>
-
-                <button type="button" onclick="sendSummaryToBot()" title="Botga hisobot yuborish"
-                    class="relative w-11 h-11 rounded-full spent-surface shadow-sm border flex items-center justify-center active:scale-95 transition">
-                    <i data-lucide="bell" class="w-5 h-5 spent-text"></i>
-                    <span class="w-2 h-2 rounded-full bg-[#f34e11] absolute top-2.5 right-3"></span>
+                <!-- Notification / Bot Send Bell -->
+                <button type="button" onclick="sendSummaryToBot()" aria-label="Hisobotni botga yuborish"
+                    class="relative w-10 h-10 rounded-full spent-surface border shadow-xs flex items-center justify-center active:scale-95 transition">
+                    <i data-lucide="bell" class="w-4 h-4 spent-text fill-current"></i>
+                    <span class="w-2 h-2 rounded-full bg-[#f34e11] absolute top-2.5 right-2.5"></span>
                 </button>
             </div>
         </header>
 
-        <!-- Greeting & Overview Header -->
-        <section class="mt-3">
-            <div class="flex items-center gap-2 text-xs font-semibold spent-subtext">
-                <span class="w-2 h-2 rounded-full spent-dot inline-block"></span>
-                <span>Umumiy ko'rinish</span>
+        <!-- TAB 1: HOME (OVERVIEW) -->
+        <main id="tabHome" class="mt-5 space-y-5">
+            <!-- Greeting Section -->
+            <div>
+                <div class="flex items-center gap-2 text-xs font-semibold spent-text">
+                    <span class="w-2 h-2 rounded-full bg-current inline-block"></span>
+                    <span>Umumiy ko'rinish</span>
+                </div>
+                <h2 id="greetingTitle" class="font-display text-[28px] sm:text-[32px] font-extrabold tracking-tight spent-text mt-1 leading-tight">
+                    Salom, Foydalanuvchi!
+                </h2>
+                <p id="monthlyActivitySubtitle" class="text-[13px] font-medium spent-subtext mt-0.5">
+                    Tanlangan davrda 0 ta amaliyot mavjud
+                </p>
             </div>
-            <h1 id="greetingTitle" class="font-display text-[28px] sm:text-[32px] font-extrabold tracking-tight spent-text mt-1 leading-tight">
-                Salom, Foydalanuvchi!
-            </h1>
-            <p id="greetingSubtitle" class="text-[13px] font-medium spent-subtext mt-0.5">
-                Ushbu oyda 0 ta amaliyot bajarildi
-            </p>
-        </section>
 
-        <!-- Month & Year Pill Selectors -->
-        <section class="grid grid-cols-2 gap-3 mt-5">
-            <div class="relative">
-                <select id="monthSelectPill" onchange="onPeriodPillChange()"
-                    class="w-full appearance-none spent-pill rounded-full py-3.5 px-5 text-center font-semibold text-[15px] spent-text focus:outline-none cursor-pointer transition active:scale-[0.98]">
-                    <p id="totalBalance" class="font-display text-3xl sm:text-[32px] font-bold tracking-tight mt-3">
+            <!-- Month & Year Capsule Selectors -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="relative">
+                    <select id="monthSelector" onchange="handlePeriodChange()"
+                        class="w-full appearance-none spent-pill spent-text font-semibold text-sm text-center py-3 px-4 rounded-full cursor-pointer focus:outline-none">
+                        <option value="01">Yanvar</option>
+                        <option value="02">Fevral</option>
+                        <option value="03">Mart</option>
+                        <option value="04">Aprel</option>
+                        <option value="05">May</option>
+                        <option value="06">Iyun</option>
+                        <option value="07">Iyul</option>
+                        <option value="08">Avgust</option>
+                        <option value="09">Sentabr</option>
+                        <option value="10">Oktabr</option>
+                        <option value="11">Noyabr</option>
+                        <option value="12">Dekabr</option>
+                    </select>
+                </div>
+                <div class="relative">
+                    <select id="yearSelector" onchange="handlePeriodChange()"
+                        class="w-full appearance-none spent-pill spent-text font-semibold text-sm text-center py-3 px-4 rounded-full cursor-pointer focus:outline-none">
+                        <option value="2025">2025</option>
+                        <option value="2026" selected>2026</option>
+                        <option value="2027">2027</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 3 Gradient Summary Cards -->
+            <div class="space-y-3.5">
+                <!-- Card 1: Expenses (Orange) -->
+                <div onclick="openAddSheet('expense')" class="card-orange rounded-[26px] p-5 text-white cursor-pointer active:scale-[0.985] transition">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-white/95">
+                            <span class="w-1.5 h-1.5 rounded-full bg-white inline-block"></span>
+                            <span>Chiqimlar</span>
+                        </div>
+                        <span id="expenseCountPill" class="text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full">0 ta</span>
+                    </div>
+                    <p id="totalExpenseAmount" class="font-display text-[26px] sm:text-[28px] font-bold tracking-tight mt-3">
                         0 so'm
                     </p>
                 </div>
-            </section>
 
-            <!-- Recent Transactions White Sheet Card -->
-            <section class="bg-white rounded-[28px] p-5 shadow-xs border border-zinc-100 mt-2">
-                <div class="flex items-center justify-between mb-3.5">
-                    <div class="flex items-center gap-2 text-sm font-bold text-zinc-900">
-                        <span class="w-2 h-2 rounded-full bg-zinc-900 inline-block"></span>
-                        <span>So'nggi amaliyotlar</span>
+                <!-- Card 2: Income (Blue) -->
+                <div onclick="openAddSheet('income')" class="card-blue rounded-[26px] p-5 text-white cursor-pointer active:scale-[0.985] transition">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-white/95">
+                            <span class="w-1.5 h-1.5 rounded-full bg-white inline-block"></span>
+                            <span>Kirimlar</span>
+                        </div>
+                        <span id="incomeCountPill" class="text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full">0 ta</span>
                     </div>
-                    <button type="button" onclick="switchBottomTab('history')" class="text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition">
-                        Barchasi
-                    </button>
+                    <p id="totalIncomeAmount" class="font-display text-[26px] sm:text-[28px] font-bold tracking-tight mt-3">
+                        0 so'm
+                    </p>
                 </div>
 
-                <div id="recentTransactionsList" class="space-y-2.5">
-                    <!-- Rendered via JS -->
-                </div>
-            </section>
-        </main>
-
-        <!-- TAB 2: FULL HISTORY & FILTERS -->
-        <section id="tabHistory" class="hidden mt-5 bg-white rounded-[28px] p-5 shadow-xs border border-zinc-100 space-y-4">
-            <div class="flex items-center justify-between">
-                <h2 class="text-base font-bold text-zinc-900">Barcha amaliyotlar</h2>
-                <button type="button" onclick="exportCSV()" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full spent-pill hover:opacity-80">
-                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                    CSV
-                </button>
-            </div>
-
-            <!-- Type Filter Pills -->
-            <div class="grid grid-cols-3 gap-1.5 p-1 spent-pill rounded-full">
-                <button type="button" onclick="setFilterType('all')" id="filterAll" class="py-1.5 rounded-full text-xs font-semibold bg-white text-zinc-900 shadow-xs transition">Barchasi</button>
-                <button type="button" onclick="setFilterType('expense')" id="filterExpense" class="py-1.5 rounded-full text-xs font-semibold text-zinc-500 transition">Chiqimlar</button>
-                <button type="button" onclick="setFilterType('income')" id="filterIncome" class="py-1.5 rounded-full text-xs font-semibold text-zinc-500 transition">Kirimlar</button>
-            </div>
-
-            <!-- Search Input -->
-            <div class="relative">
-                <select id="yearSelectPill" onchange="onPeriodPillChange()"
-                    class="w-full appearance-none spent-pill rounded-full py-3.5 px-5 text-center font-semibold text-[15px] spent-text focus:outline-none cursor-pointer transition active:scale-[0.98]">
-                    <!-- Populated dynamically via JS -->
-                </select>
-            </div>
-        </section>
-
-        <!-- TAB 1: HOME (OVERVIEW CARDS + RECENT EXPENSES) -->
-        <main id="tabHome" class="mt-5 space-y-4">
-            <!-- Recent Transactions White Sheet Card -->
-            <section class="spent-surface rounded-[28px] p-5 shadow-xs border mt-2">
-                <div class="flex items-center justify-between mb-3.5">
-                    <div class="flex items-center gap-2 text-sm font-bold spent-text">
-                        <span class="w-2 h-2 rounded-full spent-dot inline-block"></span>
-                        <span>So'nggi amaliyotlar</span>
+                <!-- Card 3: Total Balance (Grey) -->
+                <div onclick="switchBottomTab('analytics')" class="card-grey rounded-[26px] p-5 text-white cursor-pointer active:scale-[0.985] transition">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-white/95">
+                            <span class="w-1.5 h-1.5 rounded-full bg-white inline-block"></span>
+                            <span>Jami balans</span>
+                        </div>
+                        <span id="balanceStatusBadge" class="text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full">Barqaror</span>
                     </div>
-                    <button type="button" onclick="switchBottomTab('history')" class="text-xs font-semibold spent-subtext hover:opacity-80 transition">
-                        Barchasi
-                    </button>
+                    <p id="totalBalanceAmount" class="font-display text-[26px] sm:text-[28px] font-bold tracking-tight mt-3">
+                        0 so'm
+                    </p>
                 </div>
-
-                <div id="recentTransactionsList" class="space-y-2.5">
-                    <!-- Rendered via JS -->
-                </div>
-            </section>
-        </main>
-
-        <!-- TAB 2: FULL HISTORY & FILTERS -->
-        <section id="tabHistory" class="hidden mt-5 spent-surface rounded-[28px] p-5 shadow-xs border space-y-4">
-            <div class="flex items-center justify-between">
-                <h2 class="text-base font-bold spent-text">Barcha amaliyotlar</h2>
-                <button type="button" onclick="exportCSV()" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full spent-pill hover:opacity-80">
-                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                    CSV
-                </button>
             </div>
 
-            <!-- Type Filter Pills -->
-            <div class="grid grid-cols-3 gap-1.5 p-1 spent-pill rounded-full">
-                <button type="button" onclick="setFilterType('all')" id="filterAll" class="py-1.5 rounded-full text-xs font-semibold spent-surface spent-text shadow-xs transition">Barchasi</button>
-                <button type="button" onclick="setFilterType('expense')" id="filterExpense" class="py-1.5 rounded-full text-xs font-semibold spent-subtext transition">Chiqimlar</button>
-                <button type="button" onclick="setFilterType('income')" id="filterIncome" class="py-1.5 rounded-full text-xs font-semibold spent-subtext transition">Kirimlar</button>
-            </div>
-
-            <!-- Search Input -->
-            <div class="relative">
-                <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
-                <input type="text" id="searchInput" oninput="renderApp()" placeholder="Izoh yoki kategoriya qidirish..."
-                    class="w-full pl-10 pr-4 py-2.5 spent-pill rounded-full text-xs sm:text-sm spent-text focus:outline-none">
-            </div>
-
-            <div id="transactionList" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-0.5">
-                <!-- Rendered via JS -->
-            </div>
-        </section>
-
-        <!-- TAB 3: ANALYTICS & ACCOUNT SETTINGS -->
-        <section id="tabAnalytics" class="hidden mt-5 space-y-4">
+            <!-- Recent Expenses / Transactions Card -->
             <div class="spent-surface rounded-[28px] p-5 shadow-xs border">
-                <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-base font-bold spent-text">Tahlil va ulushlar</h2>
-                    <div class="inline-flex spent-pill p-1 rounded-full text-xs font-semibold">
-                        <button type="button" id="chartTabExpense" onclick="setChartTab('expense')" class="px-3 py-1 rounded-full spent-surface spent-text shadow-xs transition">Chiqim</button>
-                        <button type="button" id="chartTabIncome" onclick="setChartTab('income')" class="px-3 py-1 rounded-full spent-subtext transition">Kirim</button>
+                <div class="flex items-center justify-between mb-3.5">
+                    <div class="flex items-center gap-2 text-xs font-bold spent-text">
+                        <span class="w-2 h-2 rounded-full bg-current inline-block"></span>
+                        <span>So'nggi amaliyotlar</span>
+                    </div>
+                    <button type="button" onclick="switchBottomTab('history')" class="text-xs font-semibold spent-subtext hover:opacity-80">
+                        Barchasi
+                    </button>
+                </div>
+
+                <div id="recentTransactionsList" class="space-y-2.5">
+                    <!-- Rendered via JS -->
+                </div>
+            </div>
+        </main>
+
+        <!-- TAB 2: HISTORY (ALL TRANSACTIONS) -->
+        <section id="tabHistory" class="hidden mt-5 space-y-4">
+            <div class="spent-surface rounded-[28px] p-5 shadow-xs border space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-display text-lg font-extrabold spent-text">Barcha amaliyotlar</h2>
+                    <button type="button" onclick="exportToCSV()" class="text-xs font-semibold px-3 py-1.5 rounded-full spent-pill spent-text flex items-center gap-1.5">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        CSV
+                    </button>
+                </div>
+
+                <!-- Search & Type Filter -->
+                <div class="flex gap-2">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="searchInput" oninput="renderAll()" placeholder="Qidirish..."
+                            class="w-full pl-9 pr-3 py-2.5 spent-pill rounded-2xl text-xs font-medium spent-text focus:outline-none">
+                    </div>
+                    <select id="typeFilter" onchange="renderAll()"
+                        class="spent-pill spent-text text-xs font-semibold px-3 py-2.5 rounded-2xl focus:outline-none">
+                        <option value="all">Barchasi</option>
+                        <option value="expense">Chiqim</option>
+                        <option value="income">Kirim</option>
+                    </select>
+                </div>
+
+                <div id="fullTransactionsList" class="space-y-2.5 pt-1">
+                    <!-- Rendered via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: ANALYTICS & SETTINGS -->
+        <section id="tabAnalytics" class="hidden mt-5 space-y-4">
+            <!-- Category Breakdown -->
+            <div class="spent-surface rounded-[28px] p-5 shadow-xs border space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-display text-lg font-extrabold spent-text">Kategoriya tahlili</h2>
+                    <div class="flex p-1 spent-pill rounded-full">
+                        <button type="button" id="chartTabExpense" onclick="switchChartMode('expense')" class="px-3 py-1 rounded-full text-xs font-bold bg-[#f34e11] text-white transition">
+                            Chiqim
+                        </button>
+                        <button type="button" id="chartTabIncome" onclick="switchChartMode('income')" class="px-3 py-1 rounded-full text-xs font-bold spent-subtext transition">
+                            Kirim
+                        </button>
                     </div>
                 </div>
-                <div id="analyticsContent" class="space-y-4">
+
+                <div id="categoryBreakdownList" class="space-y-3">
                     <!-- Rendered via JS -->
                 </div>
             </div>
@@ -300,6 +344,10 @@
             <!-- Account & Data Actions -->
             <div class="spent-surface rounded-[28px] p-5 shadow-xs border space-y-2.5">
                 <h3 class="text-sm font-bold spent-text mb-2">Sozlamalar va eksport</h3>
+                <button type="button" onclick="openAdminPanel()" class="w-full py-3 px-4 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-[#f34e11]"></i>
+                    Admin Panel (Foydalanuvchilar statistikasi)
+                </button>
                 <button type="button" onclick="sendSummaryToBot()" class="w-full py-3 px-4 rounded-2xl bg-[#f34e11] text-white font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
                     <i data-lucide="send" class="w-4 h-4"></i>
                     Hisobotni Telegram botga yuborish
@@ -317,186 +365,329 @@
             </div>
         </section>
 
-    </div>
+        <!-- TAB 4: ADMIN PANEL -->
+        <section id="tabAdmin" class="hidden mt-5 space-y-4">
+            <!-- Admin Header -->
+            <div class="spent-surface rounded-[28px] p-5 shadow-xs border">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-full bg-[#f34e11]/15 text-[#f34e11] flex items-center justify-center">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-display text-base font-extrabold spent-text">Admin Panel</h2>
+                            <p id="adminSyncStatus" class="text-[11px] font-medium text-emerald-500 flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+                                Faol statistika
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="switchBottomTab('analytics')" class="px-3 py-1.5 rounded-full spent-pill text-xs font-bold spent-text">
+                        Orqaga
+                    </button>
+                </div>
 
-    <!-- Floating Bottom Navigation Bar (Spent Style) -->
-    <nav class="fixed bottom-0 left-0 right-0 z-30 px-5 pb-4 pt-2 pointer-events-none"
-         style="padding-bottom: calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 1rem);">
-        <div class="max-w-md mx-auto flex items-center gap-3 pointer-events-auto">
-            <!-- Left Pill Dock -->
-            <div class="spent-dock flex-1 rounded-full p-1.5 grid grid-cols-3 items-center border">
-                <button type="button" id="navHome" onclick="switchBottomTab('home')"
-                    class="py-2 px-3 rounded-full spent-dock-active text-[#f34e11] flex flex-col items-center justify-center gap-0.5 transition">
-                    <i data-lucide="home" class="w-5 h-5"></i>
-                    <span class="text-[10px] font-bold">Asosiy</span>
-                </button>
-                <button type="button" id="navHistory" onclick="switchBottomTab('history')"
-                    class="py-2 px-3 rounded-full spent-subtext flex flex-col items-center justify-center gap-0.5 transition">
-                    <i data-lucide="history" class="w-5 h-5"></i>
-                    <span class="text-[10px] font-semibold">Tarix</span>
-                </button>
-                <button type="button" id="navAnalytics" onclick="switchBottomTab('analytics')"
-                    class="py-2 px-3 rounded-full spent-subtext flex flex-col items-center justify-center gap-0.5 transition">
-                    <i data-lucide="pie-chart" class="w-5 h-5"></i>
-                    <span class="text-[10px] font-semibold">Tahlil</span>
-                </button>
+                <!-- Admin KPI Metrics Grid -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="spent-row rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between text-zinc-400">
+                            <span class="text-[11px] font-semibold">Jami foydalanuvchilar</span>
+                            <i data-lucide="users" class="w-4 h-4 text-[#43b5f9]"></i>
+                        </div>
+                        <p id="adminTotalUsers" class="font-display text-2xl font-extrabold spent-text mt-1.5">1</p>
+                        <span class="text-[10px] font-semibold text-emerald-500">Ro'yxatdan o'tgan</span>
+                    </div>
+
+                    <div class="spent-row rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between text-zinc-400">
+                            <span class="text-[11px] font-semibold">Bugun faol</span>
+                            <i data-lucide="activity" class="w-4 h-4 text-emerald-500"></i>
+                        </div>
+                        <p id="adminActiveToday" class="font-display text-2xl font-extrabold spent-text mt-1.5">1</p>
+                        <span class="text-[10px] font-semibold text-emerald-500">Oxirgi 24 soat</span>
+                    </div>
+
+                    <div class="spent-row rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between text-zinc-400">
+                            <span class="text-[11px] font-semibold">Haftalik faol (WAU)</span>
+                            <i data-lucide="trending-up" class="w-4 h-4 text-[#f34e11]"></i>
+                        </div>
+                        <p id="adminActiveWeek" class="font-display text-2xl font-extrabold spent-text mt-1.5">1</p>
+                        <span class="text-[10px] font-medium text-zinc-400">7 kun ichida</span>
+                    </div>
+
+                    <div class="spent-row rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between text-zinc-400">
+                            <span class="text-[11px] font-semibold">Jami amaliyotlar</span>
+                            <i data-lucide="layers" class="w-4 h-4 text-purple-500"></i>
+                        </div>
+                        <p id="adminTotalTx" class="font-display text-2xl font-extrabold spent-text mt-1.5">0</p>
+                        <span class="text-[10px] font-medium text-zinc-400">Barcha yozuvlar</span>
+                    </div>
+                </div>
             </div>
 
-            <!-- Right Circular '+' Button -->
-            <button type="button" onclick="openAddSheet('expense')" aria-label="Yangi amaliyot qo'shish"
-                class="spent-plus-btn w-14 h-14 rounded-full border flex items-center justify-center active:scale-90 transition shrink-0">
-                <i data-lucide="plus" class="w-6 h-6 stroke-[2.2]"></i>
-            </button>
-        </div>
-    </nav>
+            <!-- Active Users List -->
+            <div class="spent-surface rounded-[28px] p-5 shadow-xs border space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold spent-text">Faol foydalanuvchilar</h3>
+                    <button type="button" onclick="refreshAdminStats()" class="text-xs font-semibold text-[#f34e11] flex items-center gap-1">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        Yangilash
+                    </button>
+                </div>
+                <div id="adminUsersList" class="space-y-2.5 max-h-[280px] overflow-y-auto">
+                    <!-- Rendered via JS -->
+                </div>
+            </div>
 
-    <!-- Bottom Sheet Modal: Add Transaction -->
-    <div id="addTransactionModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center">
-        <div class="spent-surface border-t sm:border w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-6 shadow-2xl animate-slide-up"
-             style="padding-bottom: calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 1.5rem);">
-            <div class="w-10 h-1 bg-zinc-500/30 rounded-full mx-auto mb-4 sm:hidden"></div>
+            <!-- Backend API Connection -->
+            <div class="spent-surface rounded-[28px] p-5 shadow-xs border space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold spent-text">Bot Server API ulash</h3>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full spent-pill spent-subtext">Ixtiyoriy</span>
+                </div>
+                <p class="text-xs spent-subtext leading-relaxed">
+                    Barcha Telegram foydalanuvchilarining jonli sonini ko'rish uchun bot serveringiz API manzilini kiriting (<code>GET /stats</code> va <code>POST /track</code>).
+                </p>
+                <div class="flex gap-2">
+                    <input type="url" id="adminApiUrlInput" placeholder="https://api.sizningbot.uz"
+                        class="flex-1 px-3.5 py-2.5 spent-pill rounded-2xl text-xs spent-text focus:outline-none">
+                    <button type="button" onclick="saveAdminApiUrl()" class="px-4 py-2.5 rounded-2xl bg-[#f34e11] text-white text-xs font-bold shrink-0">
+                        Ulash
+                    </button>
+                </div>
+            </div>
 
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="font-display text-lg font-extrabold spent-text">Yangi amaliyot</h2>
-                <button type="button" onclick="closeAddSheet()" class="w-8 h-8 rounded-full spent-pill flex items-center justify-center spent-subtext">
+            <!-- Admin Password Security Settings -->
+            <div class="spent-surface rounded-[28px] p-5 shadow-xs border space-y-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="lock" class="w-4 h-4 text-[#f34e11]"></i>
+                        <h3 class="text-sm font-bold spent-text">Admin panel paroli</h3>
+                    </div>
+                    <span id="adminPassStatusBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500">O'rnatilmagan</span>
+                </div>
+                <p class="text-xs spent-subtext leading-relaxed">
+                    Admin panelga begonalar kirmasligi uchun parol o'rnating yoki yangilang.
+                </p>
+                <div class="flex gap-2">
+                    <input type="password" id="newAdminPasswordInput" placeholder="Yangi parol kiriting..."
+                        class="flex-1 px-3.5 py-2.5 spent-pill rounded-2xl text-xs spent-text focus:outline-none">
+                    <button type="button" onclick="saveAdminPassword()" class="px-4 py-2.5 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold shrink-0">
+                        Saqlash
+                    </button>
+                </div>
+                <button id="removeAdminPassBtn" type="button" onclick="removeAdminPassword()" class="hidden w-full py-2 rounded-2xl bg-rose-500/15 text-rose-500 text-xs font-semibold">
+                    Parolni o'chirish
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Admin Password Modal -->
+    <div id="adminAuthModal" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeAdminAuthModal()" class="absolute inset-0 bg-black/50 backdrop-blur-xs"></div>
+        <div class="absolute inset-x-4 top-1/2 -translate-y-1/2 max-w-sm mx-auto spent-surface rounded-[30px] p-6 shadow-2xl border space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-full bg-[#f34e11]/15 text-[#f34e11] flex items-center justify-center">
+                        <i data-lucide="lock" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display text-base font-extrabold spent-text">Admin Panel</h3>
+                        <p class="text-[11px] spent-subtext">Kirish uchun parolni kiriting</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAdminAuthModal()" class="w-8 h-8 rounded-full spent-pill flex items-center justify-center spent-subtext">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
 
-            <form id="transactionForm" class="space-y-4">
-                <!-- Type Toggle -->
-                <div class="grid grid-cols-2 gap-1.5 p-1 spent-pill rounded-full">
-                    <button type="button" id="btnTypeExpense" onclick="setTransactionType('expense')" class="py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition bg-[#f34e11] text-white shadow-xs">
-                        <i data-lucide="minus-circle" class="w-4 h-4"></i>
-                        Chiqim
-                    </button>
-                    <button type="button" id="btnTypeIncome" onclick="setTransactionType('income')" class="py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition spent-subtext">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        Kirim
-                    </button>
-                </div>
-
-                <!-- Amount Input -->
+            <form onsubmit="submitAdminPassword(event)" class="space-y-3">
                 <div>
-                    <label for="amountInput" class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Miqdor (so'm)</label>
-                    <div class="relative">
-                        <input type="text" id="amountInput" inputmode="numeric" placeholder="0" required
-                            class="w-full pl-4 pr-16 py-3.5 spent-pill rounded-2xl text-xl font-extrabold spent-text focus:outline-none focus:ring-2 focus:ring-[#f34e11]">
-                        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-400">so'm</span>
-                    </div>
+                    <input type="password" id="adminLoginPasswordInput" placeholder="Parolni kiriting" required
+                        class="w-full px-4 py-3 spent-pill rounded-2xl text-sm font-semibold spent-text focus:outline-none">
+                    <p id="adminPassErrorText" class="hidden text-xs font-semibold text-rose-500 mt-1.5 pl-1">Parol noto'g'ri, qayta urinib ko'ring!</p>
                 </div>
-
-                <!-- Category & Date Row -->
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label for="categorySelect" class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Kategoriya</label>
-                        <select id="categorySelect" required
-                            class="w-full px-3.5 py-3 spent-pill rounded-2xl text-xs sm:text-sm font-semibold spent-text focus:outline-none">
-                        </select>
-                    </div>
-                    <div>
-                        <label for="dateInput" class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Sana</label>
-                        <input type="date" id="dateInput" required
-                            class="w-full px-3.5 py-3 spent-pill rounded-2xl text-xs sm:text-sm font-semibold spent-text focus:outline-none">
-                    </div>
-                </div>
-
-                <!-- Description Input -->
-                <div>
-                    <label for="descriptionInput" class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Izoh (ixtiyoriy)</label>
-                    <input type="text" id="descriptionInput" placeholder="Masalan: Tushlik, Oylik maosh..."
-                        class="w-full px-4 py-3 spent-pill rounded-2xl text-sm spent-text focus:outline-none">
-                </div>
-
-                <!-- Submit Button -->
-                <button type="submit" id="submitBtn" class="w-full py-3.5 px-4 bg-[#f34e11] hover:opacity-95 active:scale-[0.99] text-white font-bold text-sm rounded-full shadow-md transition flex items-center justify-center gap-2">
-                    <i data-lucide="check" class="w-4 h-4"></i>
-                    <span>Saqlash</span>
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#f34e11] text-white font-bold text-sm active:scale-[0.98] transition">
+                    Kirish
                 </button>
             </form>
         </div>
     </div>
 
-    <!-- Custom Confirmation Modal -->
-    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="spent-surface border rounded-[28px] max-w-xs w-full p-6 shadow-xl">
-            <div class="w-12 h-12 rounded-full bg-rose-500/15 text-rose-500 flex items-center justify-center mx-auto mb-3">
-                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-            </div>
-            <h3 class="text-base font-bold text-center spent-text">Barchasini o'chirish</h3>
-            <p class="text-xs spent-subtext text-center mt-1.5">Barcha moliyaviy yozuvlar o'chiriladi. Davom etasizmi?</p>
-            <div class="grid grid-cols-2 gap-2.5 mt-5">
-                <button type="button" onclick="closeModal()" class="py-2.5 px-4 rounded-full spent-pill text-xs font-bold spent-text">
-                    Bekor qilish
+    <!-- Floating Bottom Navigation Bar -->
+    <nav class="fixed inset-x-0 dock-bottom-position z-40 px-5 pointer-events-none">
+        <div class="max-w-md mx-auto flex items-center justify-between gap-3">
+            <!-- Left 3-Tab Pill Container -->
+            <div class="floating-dock rounded-full p-1.5 flex items-center justify-between flex-1 pointer-events-auto">
+                <button type="button" id="navBtnHome" onclick="switchBottomTab('home')"
+                    class="dock-pill-active flex-1 py-2 px-3 rounded-full flex flex-col items-center justify-center gap-0.5 text-[#f34e11] transition">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-bold">Asosiy</span>
                 </button>
-                <button type="button" id="modalConfirmBtn" class="py-2.5 px-4 rounded-full bg-rose-600 text-xs font-bold text-white">
-                    O'chirish
+
+                <button type="button" id="navBtnHistory" onclick="switchBottomTab('history')"
+                    class="flex-1 py-2 px-3 rounded-full flex flex-col items-center justify-center gap-0.5 spent-subtext transition">
+                    <i data-lucide="history" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-semibold">Tarix</span>
+                </button>
+
+                <button type="button" id="navBtnAnalytics" onclick="switchBottomTab('analytics')"
+                    class="flex-1 py-2 px-3 rounded-full flex flex-col items-center justify-center gap-0.5 spent-subtext transition">
+                    <i data-lucide="pie-chart" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-semibold">Tahlil</span>
                 </button>
             </div>
+
+            <!-- Right Circular (+) Action Button -->
+            <button type="button" onclick="openAddSheet('expense')" aria-label="Yangi amaliyot qo'shish"
+                class="floating-dock w-14 h-14 rounded-full flex items-center justify-center spent-text pointer-events-auto active:scale-90 transition shrink-0">
+                <i data-lucide="plus" class="w-6 h-6 stroke-[2.2]"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Bottom Sheet Modal for Adding Transaction -->
+    <div id="addSheetModal" class="fixed inset-0 z-50 hidden">
+        <!-- Backdrop -->
+        <div onclick="closeAddSheet()" class="absolute inset-0 bg-black/45 backdrop-blur-xs transition-opacity"></div>
+
+        <!-- Sheet Card -->
+        <div class="absolute inset-x-0 bottom-0 max-w-md mx-auto spent-surface rounded-t-[32px] p-6 pb-8 shadow-2xl border-t">
+            <div class="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-5"></div>
+
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display text-lg font-extrabold spent-text">Yangi amaliyot</h3>
+                <button type="button" onclick="closeAddSheet()" class="w-8 h-8 rounded-full spent-pill flex items-center justify-center spent-subtext">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="transactionForm" onsubmit="handleAddTransaction(event)" class="space-y-4">
+                <!-- Type Switcher -->
+                <div class="grid grid-cols-2 gap-2 p-1 spent-pill rounded-2xl">
+                    <button type="button" id="btnSheetExpense" onclick="setSheetType('expense')"
+                        class="py-2.5 rounded-xl text-xs font-bold bg-[#f34e11] text-white transition">
+                        Chiqim (-)
+                    </button>
+                    <button type="button" id="btnSheetIncome" onclick="setSheetType('income')"
+                        class="py-2.5 rounded-xl text-xs font-bold spent-subtext transition">
+                        Kirim (+)
+                    </button>
+                </div>
+
+                <!-- Amount -->
+                <div>
+                    <label class="block text-[11px] font-bold spent-subtext uppercase mb-1.5">Miqdor (so'm)</label>
+                    <input type="text" id="amountInput" inputmode="numeric" placeholder="0" required
+                        class="w-full px-4 py-3.5 spent-pill rounded-2xl font-display text-2xl font-extrabold spent-text focus:outline-none">
+                </div>
+
+                <!-- Category & Date -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold spent-subtext uppercase mb-1.5">Kategoriya</label>
+                        <select id="categorySelect"
+                            class="w-full px-3.5 py-3 spent-pill rounded-2xl text-xs font-semibold spent-text focus:outline-none">
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold spent-subtext uppercase mb-1.5">Sana</label>
+                        <input type="date" id="dateInput" required
+                            class="w-full px-3.5 py-3 spent-pill rounded-2xl text-xs font-semibold spent-text focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label class="block text-[11px] font-bold spent-subtext uppercase mb-1.5">Izoh (ixtiyoriy)</label>
+                    <input type="text" id="noteInput" placeholder="Masalan: Tushlik, Oylik, Internet..."
+                        class="w-full px-4 py-3 spent-pill rounded-2xl text-xs font-medium spent-text focus:outline-none">
+                </div>
+
+                <button type="submit" id="submitTxBtn"
+                    class="w-full py-3.5 rounded-2xl bg-[#f34e11] text-white font-bold text-sm shadow-lg active:scale-[0.98] transition">
+                    Saqlash
+                </button>
+            </form>
         </div>
     </div>
 
-    <!-- Toast Notification Banner -->
-    <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 transform -translate-y-16 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="bg-zinc-900 text-white px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 text-xs font-semibold whitespace-nowrap">
-            <i id="toastIcon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
-            <span id="toastText">Saqlandi</span>
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+        <div class="bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-4 py-2.5 rounded-full shadow-lg text-xs font-semibold flex items-center gap-2 whitespace-nowrap">
+            <span class="w-2 h-2 rounded-full bg-[#f34e11]"></span>
+            <span id="toastMessage">Saqlandi</span>
         </div>
     </div>
 
     <script>
-        // --- THEME (LIGHT / DARK) & TELEGRAM WEB APP INTEGRATION ---
+        // --- TELEGRAM WEBAPP & THEME INITIALIZATION ---
         const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-        let storageUserPrefix = 'guest';
-        const THEME_STORAGE_KEY = 'uz_moliya_theme_mode';
+        let storageUserPrefix = 'default_user';
 
-        function applyTheme(theme) {
-            const isDark = theme === 'dark';
+        function syncTelegramColors(isDark) {
+            const bgColor = isDark ? '#0f0f11' : '#f7f7f7';
+            document.documentElement.style.backgroundColor = bgColor;
+            document.body.style.backgroundColor = bgColor;
+
+            if (!tg) return;
+            try {
+                if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor(bgColor);
+                if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor(bgColor);
+                if (typeof tg.setBottomBarColor === 'function') tg.setBottomBarColor(bgColor);
+            } catch (_) {}
+        }
+
+        function applyTheme(isDark, savePref = true) {
             document.documentElement.classList.toggle('dark', isDark);
-
-            const bgHex = isDark ? '#0c0c0e' : '#f7f7f8';
-            document.documentElement.style.backgroundColor = bgHex;
-            document.body.style.backgroundColor = bgHex;
-
-            const themeIcon = document.getElementById('themeIcon');
-            if (themeIcon) {
-                themeIcon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
-                lucide.createIcons();
+            const sunIcon = document.getElementById('themeIconSun');
+            const moonIcon = document.getElementById('themeIconMoon');
+            if (sunIcon && moonIcon) {
+                sunIcon.classList.toggle('hidden', !isDark);
+                moonIcon.classList.toggle('hidden', isDark);
             }
-
-            // Telegram WebView yuqori, pastki va asosiy fon ranglarini ilova mavzusi bilan birxillashtirish
-            if (tg) {
-                try {
-                    if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor(bgHex);
-                    if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor(bgHex);
-                    if (typeof tg.setBottomBarColor === 'function') tg.setBottomBarColor(bgHex);
-                } catch (_) {}
+            syncTelegramColors(isDark);
+            if (savePref) {
+                localStorage.setItem('uz_moliya_theme', isDark ? 'dark' : 'light');
             }
         }
 
         function toggleTheme() {
             triggerHaptic('impact', 'light');
-            const nextTheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
-            localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-            applyTheme(nextTheme);
+            const isCurrentlyDark = document.documentElement.classList.contains('dark');
+            applyTheme(!isCurrentlyDark, true);
         }
 
         function initTheme() {
-            const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+            const savedTheme = localStorage.getItem('uz_moliya_theme');
             if (savedTheme === 'dark' || savedTheme === 'light') {
-                applyTheme(savedTheme);
+                applyTheme(savedTheme === 'dark', false);
             } else if (tg && tg.colorScheme === 'dark') {
-                applyTheme('dark');
+                applyTheme(true, false);
             } else {
-                applyTheme('light');
+                applyTheme(false, false);
             }
         }
 
-        function initTelegramApp() {
-            const greetingTitle = document.getElementById('greetingTitle');
+        function applySafeAreaInsets() {
+            if (!tg) return;
+            const root = document.documentElement;
+            const safeTop = tg.safeAreaInset && typeof tg.safeAreaInset.top === 'number' ? tg.safeAreaInset.top : 0;
+            const contentTop = tg.contentSafeAreaInset && typeof tg.contentSafeAreaInset.top === 'number' ? tg.contentSafeAreaInset.top : 0;
+            const safeBottom = tg.safeAreaInset && typeof tg.safeAreaInset.bottom === 'number' ? tg.safeAreaInset.bottom : 0;
 
-            if (!tg || !tg.initDataUnsafe) return;
+            root.style.setProperty('--tg-safe-top', `${safeTop}px`);
+            root.style.setProperty('--tg-content-top', `${contentTop}px`);
+            root.style.setProperty('--tg-safe-bottom', `${safeBottom}px`);
+        }
 
+        function initTelegramMiniApp() {
+            initTheme();
+            if (!tg) return;
             try {
                 tg.ready();
                 tg.expand();
@@ -504,32 +695,16 @@
                 if (typeof tg.requestFullscreen === 'function' && !tg.isFullscreen) {
                     try { tg.requestFullscreen(); } catch (_) {}
                 }
+                if (typeof tg.disableVerticalSwipes === 'function') {
+                    tg.disableVerticalSwipes();
+                }
 
-                const syncSafeAreas = () => {
-                    if (!tg.isExpanded) tg.expand();
-                    const h = tg.viewportStableHeight || window.innerHeight;
-                    const root = document.documentElement.style;
-                    root.setProperty('--tg-viewport-stable-height', `${h}px`);
+                applySafeAreaInsets();
+                tg.onEvent('safeAreaChanged', applySafeAreaInsets);
+                tg.onEvent('contentSafeAreaChanged', applySafeAreaInsets);
+                tg.onEvent('fullscreenChanged', applySafeAreaInsets);
 
-                    if (tg.safeAreaInset) {
-                        root.setProperty('--tg-safe-area-inset-top', `${tg.safeAreaInset.top || 0}px`);
-                        root.setProperty('--tg-safe-area-inset-bottom', `${tg.safeAreaInset.bottom || 0}px`);
-                    }
-                    if (tg.contentSafeAreaInset) {
-                        root.setProperty('--tg-content-safe-area-inset-top', `${tg.contentSafeAreaInset.top || 0}px`);
-                    }
-                };
-                syncSafeAreas();
-                tg.onEvent('viewportChanged', syncSafeAreas);
-                tg.onEvent('safeAreaChanged', syncSafeAreas);
-                tg.onEvent('contentSafeAreaChanged', syncSafeAreas);
-                tg.onEvent('fullscreenChanged', syncSafeAreas);
-                tg.onEvent('themeChanged', () => {
-                    if (!localStorage.getItem(THEME_STORAGE_KEY) && tg.colorScheme) {
-                        applyTheme(tg.colorScheme);
-                    }
-                });
-
+                const greetingTitle = document.getElementById('greetingTitle');
                 const user = tg.initDataUnsafe.user;
                 if (user && user.id) {
                     storageUserPrefix = `tg_${user.id}`;
@@ -539,121 +714,349 @@
             } catch (err) {
                 console.error('Telegram WebApp xatoligi:', err);
             }
+            recordUserActivity();
+        }
+
+        // --- ADMIN ANALYTICS & USER TRACKING ---
+        const ADMIN_REGISTRY_KEY = 'uz_moliya_admin_users_v1';
+        const ADMIN_API_KEY = 'uz_moliya_admin_api_url';
+        const ADMIN_PASS_KEY = 'uz_moliya_admin_password';
+        let isAdminUnlocked = false;
+
+        function recordUserActivity() {
+            const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+            const userId = tgUser && tgUser.id ? String(tgUser.id) : 'local_admin';
+            const fullName = tgUser
+                ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ')
+                : 'Siz (Joriy qurilma)';
+            const username = tgUser && tgUser.username ? `@${tgUser.username}` : 'Telegram Mini App';
+
+            let registry = {};
+            try {
+                registry = JSON.parse(localStorage.getItem(ADMIN_REGISTRY_KEY) || '{}');
+            } catch (_) {
+                registry = {};
+            }
+
+            const nowIso = new Date().toISOString();
+            const existing = registry[userId] || {
+                id: userId,
+                name: fullName,
+                username,
+                first_seen: nowIso,
+                visits: 0
+            };
+
+            existing.name = fullName;
+            existing.username = username;
+            existing.last_seen = nowIso;
+            existing.visits = (existing.visits || 0) + 1;
+            existing.tx_count = transactions.length;
+
+            registry[userId] = existing;
+            localStorage.setItem(ADMIN_REGISTRY_KEY, JSON.stringify(registry));
+
+            const apiUrl = localStorage.getItem(ADMIN_API_KEY);
+            if (apiUrl) {
+                fetch(`${apiUrl.replace(/\/$/, '')}/track`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(existing)
+                }).catch(() => {});
+            }
+        }
+
+        function openAdminPanel() {
+            triggerHaptic('impact', 'medium');
+            const savedPassword = localStorage.getItem(ADMIN_PASS_KEY);
+
+            if (savedPassword && !isAdminUnlocked) {
+                const modal = document.getElementById('adminAuthModal');
+                const input = document.getElementById('adminLoginPasswordInput');
+                const errorText = document.getElementById('adminPassErrorText');
+
+                input.value = '';
+                errorText.classList.add('hidden');
+                modal.classList.remove('hidden');
+                setTimeout(() => input.focus(), 80);
+                lucide.createIcons();
+                return;
+            }
+
+            showAdminSection();
+        }
+
+        function closeAdminAuthModal() {
+            document.getElementById('adminAuthModal').classList.add('hidden');
+        }
+
+        function submitAdminPassword(e) {
+            e.preventDefault();
+            const savedPassword = localStorage.getItem(ADMIN_PASS_KEY);
+            const entered = document.getElementById('adminLoginPasswordInput').value;
+            const errorText = document.getElementById('adminPassErrorText');
+
+            if (entered === savedPassword) {
+                isAdminUnlocked = true;
+                triggerHaptic('notification', 'success');
+                closeAdminAuthModal();
+                showAdminSection();
+            } else {
+                triggerHaptic('notification', 'error');
+                errorText.classList.remove('hidden');
+                document.getElementById('adminLoginPasswordInput').value = '';
+                document.getElementById('adminLoginPasswordInput').focus();
+            }
+        }
+
+        function showAdminSection() {
+            document.getElementById('tabHome').classList.add('hidden');
+            document.getElementById('tabHistory').classList.add('hidden');
+            document.getElementById('tabAnalytics').classList.add('hidden');
+            document.getElementById('tabAdmin').classList.remove('hidden');
+
+            const savedApi = localStorage.getItem(ADMIN_API_KEY) || '';
+            document.getElementById('adminApiUrlInput').value = savedApi;
+            updateAdminPasswordUI();
+            refreshAdminStats();
+        }
+
+        function updateAdminPasswordUI() {
+            const hasPass = Boolean(localStorage.getItem(ADMIN_PASS_KEY));
+            const badge = document.getElementById('adminPassStatusBadge');
+            const removeBtn = document.getElementById('removeAdminPassBtn');
+            const input = document.getElementById('newAdminPasswordInput');
+
+            input.value = '';
+            if (hasPass) {
+                badge.textContent = "Himoyalangan";
+                badge.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500";
+                removeBtn.classList.remove('hidden');
+            } else {
+                badge.textContent = "O'rnatilmagan";
+                badge.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full spent-pill spent-subtext";
+                removeBtn.classList.add('hidden');
+            }
+        }
+
+        function saveAdminPassword() {
+            const newPass = document.getElementById('newAdminPasswordInput').value.trim();
+            if (!newPass || newPass.length < 4) {
+                triggerHaptic('notification', 'warning');
+                showToast("Parol kamida 4 ta belgidan iborat bo'lsin");
+                return;
+            }
+            localStorage.setItem(ADMIN_PASS_KEY, newPass);
+            isAdminUnlocked = true;
+            triggerHaptic('notification', 'success');
+            updateAdminPasswordUI();
+            showToast("Admin panel paroli saqlandi");
+        }
+
+        function removeAdminPassword() {
+            localStorage.removeItem(ADMIN_PASS_KEY);
+            isAdminUnlocked = false;
+            triggerHaptic('impact', 'medium');
+            updateAdminPasswordUI();
+            showToast("Admin panel paroli o'chirildi");
+        }
+
+        function saveAdminApiUrl() {
+            const url = document.getElementById('adminApiUrlInput').value.trim();
+            if (url) {
+                localStorage.setItem(ADMIN_API_KEY, url);
+                showToast("API manzili saqlandi");
+            } else {
+                localStorage.removeItem(ADMIN_API_KEY);
+                showToast("Mahalliy rejimga o'tildi");
+            }
+            refreshAdminStats();
+        }
+
+        async function refreshAdminStats() {
+            triggerHaptic('impact', 'light');
+            recordUserActivity();
+
+            const statusEl = document.getElementById('adminSyncStatus');
+            const apiUrl = localStorage.getItem(ADMIN_API_KEY);
+
+            if (apiUrl) {
+                try {
+                    const res = await fetch(`${apiUrl.replace(/\/$/, '')}/stats`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        renderAdminUI({
+                            totalUsers: data.total_users || 0,
+                            activeToday: data.active_today || 0,
+                            activeWeek: data.active_week || 0,
+                            totalTx: data.total_transactions || 0,
+                            users: data.recent_users || []
+                        });
+                        statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> Server bilan ulangan (Jonli)`;
+                        return;
+                    }
+                } catch (_) {
+                    statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block"></span> Serverga ulanib bo'lmadi (Mahalliy)`;
+                }
+            } else {
+                statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> Faol statistika`;
+            }
+
+            let registry = {};
+            try {
+                registry = JSON.parse(localStorage.getItem(ADMIN_REGISTRY_KEY) || '{}');
+            } catch (_) {}
+
+            const usersList = Object.values(registry).sort((a, b) => new Date(b.last_seen) - new Date(a.last_seen));
+            const now = Date.now();
+            const dayMs = 24 * 60 * 60 * 1000;
+
+            const activeToday = usersList.filter(u => (now - new Date(u.last_seen).getTime()) <= dayMs).length;
+            const activeWeek = usersList.filter(u => (now - new Date(u.last_seen).getTime()) <= 7 * dayMs).length;
+
+            renderAdminUI({
+                totalUsers: usersList.length,
+                activeToday,
+                activeWeek,
+                totalTx: transactions.length,
+                users: usersList
+            });
+        }
+
+        function renderAdminUI(stats) {
+            document.getElementById('adminTotalUsers').textContent = stats.totalUsers;
+            document.getElementById('adminActiveToday').textContent = stats.activeToday;
+            document.getElementById('adminActiveWeek').textContent = stats.activeWeek;
+            document.getElementById('adminTotalTx').textContent = stats.totalTx;
+
+            const listEl = document.getElementById('adminUsersList');
+            if (!stats.users || stats.users.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-zinc-400 text-center py-4">Hozircha foydalanuvchilar yo'q</p>`;
+                return;
+            }
+
+            listEl.innerHTML = stats.users.map(u => {
+                const initials = (u.name || 'U').slice(0, 1).toUpperCase();
+                const lastSeenDate = u.last_seen ? new Date(u.last_seen) : new Date();
+                const timeStr = lastSeenDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const isOnline = (Date.now() - lastSeenDate.getTime()) < 15 * 60 * 1000;
+
+                return `
+                    <div class="flex items-center justify-between gap-3 py-2.5 px-3 rounded-2xl spent-row">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="relative w-9 h-9 rounded-full bg-[#43b5f9]/15 text-[#43b5f9] font-bold text-sm flex items-center justify-center shrink-0">
+                                ${escapeHTML(initials)}
+                                ${isOnline ? `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-zinc-900 absolute bottom-0 right-0"></span>` : ''}
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs sm:text-sm font-bold spent-text truncate">${escapeHTML(u.name || 'Foydalanuvchi')}</p>
+                                <p class="text-[11px] text-zinc-400 truncate">${escapeHTML(u.username || '')} • ${u.visits || 1} marta kirgan</p>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="text-[11px] font-bold ${isOnline ? 'text-emerald-500' : 'spent-subtext'} block">${isOnline ? 'Onlayn' : timeStr}</span>
+                            <span class="text-[10px] text-zinc-400">${u.tx_count ?? 0} amaliyot</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
         }
 
         function triggerHaptic(type = 'impact', style = 'light') {
             if (!tg || !tg.HapticFeedback) return;
             try {
-                if (type === 'notification') tg.HapticFeedback.notificationOccurred(style);
-                else tg.HapticFeedback.impactOccurred(style);
+                if (type === 'impact') tg.HapticFeedback.impactOccurred(style);
+                else if (type === 'notification') tg.HapticFeedback.notificationOccurred(style);
             } catch (_) {}
         }
 
-        function sendSummaryToBot() {
-            const periodTx = getPeriodTransactions();
-            let incomeSum = 0;
-            let expenseSum = 0;
-            periodTx.forEach(t => {
-                if (t.type === 'income') incomeSum += t.amount;
-                else expenseSum += t.amount;
-            });
-
-            const payload = {
-                action: 'finance_summary',
-                generated_at: new Date().toISOString(),
-                balance: incomeSum - expenseSum,
-                total_income: incomeSum,
-                total_expense: expenseSum,
-                transactions_count: periodTx.length,
-                recent_transactions: periodTx.slice(0, 10)
-            };
-
-            if (tg && tg.initData) {
-                triggerHaptic('notification', 'success');
-                tg.sendData(JSON.stringify(payload));
-            } else {
-                showToast("Hisobot tayyorlandi!");
-            }
-        }
-
-        // --- CATEGORIES ---
-        function getStorageKey() {
-            return `uz_moliya_tg_v1_${storageUserPrefix}`;
-        }
-
+        // --- DATA & CATEGORIES ---
         const CATEGORIES = {
             income: [
-                { name: 'Ish haqi', icon: 'briefcase', color: '#43b5f9' },
-                { name: 'Biznes / Savdo', icon: 'store', color: '#0ea5e9' },
-                { name: 'Freelance', icon: 'laptop', color: '#10b981' },
-                { name: 'Bonus', icon: 'gift', color: '#6366f1' },
-                { name: 'Boshqa kirim', icon: 'plus-circle', color: '#3b82f6' }
+                { id: 'salary', name: 'Oylik maosh', icon: 'briefcase', color: '#43b5f9' },
+                { id: 'business', name: 'Biznes / Savdo', icon: 'store', color: '#38bdf8' },
+                { id: 'freelance', name: 'Frilans / Xizmat', icon: 'laptop', color: '#0ea5e9' },
+                { id: 'bonus', name: 'Bonus / Mukofot', icon: 'gift', color: '#2563eb' },
+                { id: 'other_inc', name: 'Boshqa kirim', icon: 'plus-circle', color: '#60a5fa' }
             ],
             expense: [
-                { name: 'Oziq-ovqat', icon: 'shopping-bag', color: '#f34e11' },
-                { name: "Transport / Yoqilg'i", icon: 'car', color: '#f97316' },
-                { name: "Kommunal to'lovlar", icon: 'zap', color: '#eab308' },
-                { name: 'Ijara', icon: 'home', color: '#8b5cf6' },
-                { name: "Sog'liqni saqlash", icon: 'heart-pulse', color: '#ec4899' },
-                { name: 'Kiyim-kechak', icon: 'shirt', color: '#06b6d4' },
-                { name: "Ko'ngilochar", icon: 'film', color: '#6366f1' },
-                { name: 'Boshqa chiqim', icon: 'more-horizontal', color: '#64748b' }
+                { id: 'food', name: 'Oziq-ovqat', icon: 'utensils', color: '#f34e11' },
+                { id: 'transport', name: 'Transport', icon: 'car', color: '#fb923c' },
+                { id: 'utilities', name: 'Kommunal / Internet', icon: 'wifi', color: '#ea580c' },
+                { id: 'shopping', name: 'Kiyim-kechak', icon: 'shirt', color: '#f97316' },
+                { id: 'rent', name: 'Ijara', icon: 'home', color: '#ef4444' },
+                { id: 'health', name: 'Sog\'liqni saqlash', icon: 'heart-pulse', color: '#e11d48' },
+                { id: 'entertainment', name: 'Ko\'ngilochar', icon: 'film', color: '#f59e0b' },
+                { id: 'other_exp', name: 'Boshqa chiqim', icon: 'more-horizontal', color: '#71717a' }
             ]
         };
 
-        // --- STATE ---
+        const MONTH_NAMES = {
+            '01': 'Yan', '02': 'Fev', '03': 'Mar', '04': 'Apr',
+            '05': 'May', '06': 'Iyun', '07': 'Iyul', '08': 'Avg',
+            '09': 'Sen', '10': 'Okt', '11': 'Noy', '12': 'Dek'
+        };
+
         let transactions = [];
-        let currentFormType = 'expense';
-        let currentFilterType = 'all';
-        let currentChartTab = 'expense';
+        let sheetType = 'expense';
+        let chartMode = 'expense';
         let activeBottomTab = 'home';
-        let modalCallback = null;
 
-        // --- INIT ---
-        document.addEventListener('DOMContentLoaded', () => {
-            try {
-                initTheme();
-                initTelegramApp();
-                initPeriodSelectors();
-
-                const today = new Date().toISOString().split('T')[0];
-                document.getElementById('dateInput').value = today;
-
-                const saved = localStorage.getItem(getStorageKey());
-                if (saved !== null) {
-                    transactions = JSON.parse(saved);
-                } else {
-                    transactions = [];
-                }
-
-                setTransactionType('expense');
-                setupAmountFormatter();
-                setupFormSubmit();
-                renderApp();
-            } catch (error) {
-                console.error('Ilovani yuklashda xatolik:', error);
-            }
-        });
-
-        function initPeriodSelectors() {
-            const now = new Date();
-            const currentYear = now.getFullYear();
-            const currentMonth = String(now.getMonth() + 1).padStart(2, '0');
-
-            const yearSelect = document.getElementById('yearSelectPill');
-            const years = ['all', currentYear + 1, currentYear, currentYear - 1, currentYear - 2];
-            yearSelect.innerHTML = years.map(y =>
-                y === 'all'
-                    ? `<option value="all">Barcha yillar</option>`
-                    : `<option value="${y}" ${y === currentYear ? 'selected' : ''}>${y}</option>`
-            ).join('');
-
-            document.getElementById('monthSelectPill').value = currentMonth;
+        function getStorageKey() {
+            return `uz_moliya_spent_${storageUserPrefix}`;
         }
 
-        function onPeriodPillChange() {
-            triggerHaptic('impact', 'light');
-            renderApp();
+        function loadTransactions() {
+            try {
+                const raw = localStorage.getItem(getStorageKey());
+                transactions = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                transactions = [];
+            }
+        }
+
+        function saveTransactions() {
+            try {
+                localStorage.setItem(getStorageKey(), JSON.stringify(transactions));
+                recordUserActivity();
+            } catch (e) {
+                console.error('LocalStorage xatoligi:', e);
+            }
+        }
+
+        function getDefaultSampleData() {
+            const y = document.getElementById('yearSelector').value;
+            const m = document.getElementById('monthSelector').value;
+            return [
+                { id: 's1', type: 'income', amount: 10000000, category: 'business', note: 'Asosiy daromad', date: `${y}-${m}-01` },
+                { id: 's2', type: 'expense', amount: 2500000, category: 'rent', note: 'Kvartira ijarasi', date: `${y}-${m}-01` },
+                { id: 's3', type: 'expense', amount: 2250000, category: 'shopping', note: 'Yangi kiyimlar', date: `${y}-${m}-01` },
+                { id: 's4', type: 'expense', amount: 500000, category: 'entertainment', note: 'Dam olish', date: `${y}-${m}-01` }
+            ];
+        }
+
+        // --- FORMATTING ---
+        function formatCurrency(num) {
+            return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + " so'm";
+        }
+
+        function formatShortDate(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const day = parseInt(parts[2], 10);
+            const mon = MONTH_NAMES[parts[1]] || parts[1];
+            return `${day}-${mon}`;
+        }
+
+        function getCategoryMeta(type, catId) {
+            const list = CATEGORIES[type] || [];
+            return list.find(c => c.id === catId) || { name: 'Boshqa', icon: 'circle', color: '#71717a' };
+        }
+
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
         }
 
         // --- BOTTOM NAVIGATION & SHEET ---
@@ -664,379 +1067,184 @@
             document.getElementById('tabHome').classList.toggle('hidden', tab !== 'home');
             document.getElementById('tabHistory').classList.toggle('hidden', tab !== 'history');
             document.getElementById('tabAnalytics').classList.toggle('hidden', tab !== 'analytics');
+            document.getElementById('tabAdmin').classList.add('hidden');
 
-            const navMap = {
-                home: document.getElementById('navHome'),
-                history: document.getElementById('navHistory'),
-                analytics: document.getElementById('navAnalytics')
+            const navs = {
+                home: document.getElementById('navBtnHome'),
+                history: document.getElementById('navBtnHistory'),
+                analytics: document.getElementById('navBtnAnalytics')
             };
 
-            Object.keys(navMap).forEach(key => {
+            Object.entries(navs).forEach(([key, el]) => {
                 if (key === tab) {
-                    navMap[key].className = 'py-2 px-3 rounded-full spent-dock-active text-[#f34e11] flex flex-col items-center justify-center gap-0.5 transition';
+                    el.classList.add('dock-pill-active', 'text-[#f34e11]');
+                    el.classList.remove('spent-subtext');
                 } else {
-                    navMap[key].className = 'py-2 px-3 rounded-full spent-subtext flex flex-col items-center justify-center gap-0.5 transition';
+                    el.classList.remove('dock-pill-active', 'text-[#f34e11]');
+                    el.classList.add('spent-subtext');
                 }
             });
 
-            renderApp();
+            renderAll();
         }
 
-        function openAddSheet(defaultType = 'expense') {
+        function openAddSheet(type = 'expense') {
             triggerHaptic('impact', 'medium');
-            setTransactionType(defaultType);
-            document.getElementById('addTransactionModal').classList.remove('hidden');
+            setSheetType(type);
+            const y = document.getElementById('yearSelector').value;
+            const m = document.getElementById('monthSelector').value;
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('dateInput').value = today.startsWith(`${y}-${m}`) ? today : `${y}-${m}-01`;
+            document.getElementById('amountInput').value = '';
+            document.getElementById('noteInput').value = '';
+            document.getElementById('addSheetModal').classList.remove('hidden');
             setTimeout(() => document.getElementById('amountInput').focus(), 100);
         }
 
         function closeAddSheet() {
-            document.getElementById('addTransactionModal').classList.add('hidden');
+            document.getElementById('addSheetModal').classList.add('hidden');
         }
 
-        // --- HELPERS ---
-        function formatUZS(amount, showSign = false, type = 'income') {
-            const num = Math.abs(Math.round(Number(amount) || 0));
-            const formatted = num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-            if (!showSign) return `${formatted} so'm`;
-            return type === 'income' ? `+${formatted} so'm` : `-${formatted} so'm`;
-        }
-
-        function formatDateUz(dateStr) {
-            if (!dateStr) return '';
-            const months = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyun', 'Iyul', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek'];
-            const [, month, day] = dateStr.split('-');
-            return `${parseInt(day, 10)}-${months[parseInt(month, 10) - 1] || month}`;
-        }
-
-        function getCategoryMeta(type, categoryName) {
-            const list = CATEGORIES[type] || [];
-            return list.find(c => c.name === categoryName) || {
-                name: categoryName,
-                icon: type === 'income' ? 'arrow-down-left' : 'arrow-up-right',
-                color: type === 'income' ? '#43b5f9' : '#f34e11'
-            };
-        }
-
-        function saveTransactions() {
-            try {
-                localStorage.setItem(getStorageKey(), JSON.stringify(transactions));
-            } catch (e) {
-                console.error('LocalStorage xatoligi:', e);
-            }
-        }
-
-        function showToast(message, isError = false) {
-            const toast = document.getElementById('toast');
-            const text = document.getElementById('toastText');
-            const icon = document.getElementById('toastIcon');
-
-            text.textContent = message;
-            icon.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle-2');
-            icon.className = isError ? 'w-4 h-4 text-rose-400' : 'w-4 h-4 text-emerald-400';
-            lucide.createIcons();
-
-            toast.classList.remove('-translate-y-16', 'opacity-0');
-            setTimeout(() => {
-                toast.classList.add('-translate-y-16', 'opacity-0');
-            }, 2500);
-        }
-
-        // --- SAMPLE DATA ---
-        function loadSampleData(notify = true) {
-            const now = new Date();
-            const yyyy = now.getFullYear();
-            const mm = String(now.getMonth() + 1).padStart(2, '0');
-            const day = (d) => `${yyyy}-${mm}-${String(Math.min(d, now.getDate() || 1)).padStart(2, '0')}`;
-
-            transactions = [
-                { id: Date.now() + 1, type: 'income', amount: 6500000, category: 'Ish haqi', description: 'Oylik maosh', date: day(1) },
-                { id: Date.now() + 2, type: 'expense', amount: 485000, category: 'Oziq-ovqat', description: 'Supermarket xaridi', date: day(2) },
-                { id: Date.now() + 3, type: 'expense', amount: 320000, category: "Kommunal to'lovlar", description: 'Internet va elektr', date: day(3) },
-                { id: Date.now() + 4, type: 'income', amount: 1450000, category: 'Freelance', description: 'Mini ilova loyihasi', date: day(4) }
-            ];
-
-            saveTransactions();
-            renderApp();
-            if (notify) {
-                triggerHaptic('notification', 'success');
-                showToast("Namuna ma'lumotlar yuklandi");
-            }
-        }
-
-        // --- FORM ---
-        function setTransactionType(type) {
-            triggerHaptic('impact', 'light');
-            currentFormType = type;
-            const btnExpense = document.getElementById('btnTypeExpense');
-            const btnIncome = document.getElementById('btnTypeIncome');
-            const submitBtn = document.getElementById('submitBtn');
+        function setSheetType(type) {
+            sheetType = type;
+            const btnExp = document.getElementById('btnSheetExpense');
+            const btnInc = document.getElementById('btnSheetIncome');
+            const submitBtn = document.getElementById('submitTxBtn');
 
             if (type === 'expense') {
-                btnExpense.className = 'py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition bg-[#f34e11] text-white shadow-xs';
-                btnIncome.className = 'py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition spent-subtext';
-                submitBtn.className = 'w-full py-3.5 px-4 bg-[#f34e11] hover:opacity-95 active:scale-[0.99] text-white font-bold text-sm rounded-full shadow-md transition flex items-center justify-center gap-2';
+                btnExp.className = 'py-2.5 rounded-xl text-xs font-bold bg-[#f34e11] text-white transition';
+                btnInc.className = 'py-2.5 rounded-xl text-xs font-bold spent-subtext transition';
+                submitBtn.className = 'w-full py-3.5 rounded-2xl bg-[#f34e11] text-white font-bold text-sm shadow-lg active:scale-[0.98] transition';
             } else {
-                btnIncome.className = 'py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition bg-[#43b5f9] text-white shadow-xs';
-                btnExpense.className = 'py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition spent-subtext';
-                submitBtn.className = 'w-full py-3.5 px-4 bg-[#43b5f9] hover:opacity-95 active:scale-[0.99] text-white font-bold text-sm rounded-full shadow-md transition flex items-center justify-center gap-2';
+                btnInc.className = 'py-2.5 rounded-xl text-xs font-bold bg-[#43b5f9] text-white transition';
+                btnExp.className = 'py-2.5 rounded-xl text-xs font-bold spent-subtext transition';
+                submitBtn.className = 'w-full py-3.5 rounded-2xl bg-[#43b5f9] text-white font-bold text-sm shadow-lg active:scale-[0.98] transition';
             }
 
-            const select = document.getElementById('categorySelect');
-            select.innerHTML = CATEGORIES[type].map(cat => `<option value="${cat.name}">${cat.name}</option>`).join('');
+            const catSelect = document.getElementById('categorySelect');
+            catSelect.innerHTML = CATEGORIES[type].map(c => `<option value="${c.id}">${c.name}</option>`).join('');
         }
 
-        function setupAmountFormatter() {
-            const amountInput = document.getElementById('amountInput');
-            amountInput.addEventListener('input', (e) => {
-                const rawDigits = e.target.value.replace(/\D/g, '');
-                e.target.value = rawDigits ? rawDigits.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : '';
-            });
-        }
+        // Format amount input with spaces
+        document.getElementById('amountInput').addEventListener('input', function(e) {
+            const digits = e.target.value.replace(/\D/g, '');
+            e.target.value = digits ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : '';
+        });
 
-        function setupFormSubmit() {
-            document.getElementById('transactionForm').addEventListener('submit', (e) => {
-                e.preventDefault();
-                const rawAmount = document.getElementById('amountInput').value.replace(/\s+/g, '');
-                const amount = parseInt(rawAmount, 10);
-                const category = document.getElementById('categorySelect').value;
-                const date = document.getElementById('dateInput').value;
-                const description = document.getElementById('descriptionInput').value.trim();
+        function handleAddTransaction(e) {
+            e.preventDefault();
+            const rawAmount = document.getElementById('amountInput').value.replace(/\s+/g, '');
+            const amount = parseFloat(rawAmount);
 
-                if (!amount || amount <= 0) {
-                    triggerHaptic('notification', 'error');
-                    showToast("Summani kiriting!", true);
-                    return;
-                }
+            if (!amount || amount <= 0) {
+                triggerHaptic('notification', 'error');
+                showToast("To'g'ri summa kiriting");
+                return;
+            }
 
-                transactions.unshift({
-                    id: Date.now(),
-                    type: currentFormType,
-                    amount,
-                    category,
-                    description: description || category,
-                    date: date || new Date().toISOString().split('T')[0]
-                });
+            const newTx = {
+                id: 'tx_' + Date.now(),
+                type: sheetType,
+                amount: amount,
+                category: document.getElementById('categorySelect').value,
+                date: document.getElementById('dateInput').value,
+                note: document.getElementById('noteInput').value.trim()
+            };
 
-                saveTransactions();
-                document.getElementById('amountInput').value = '';
-                document.getElementById('descriptionInput').value = '';
-                closeAddSheet();
-                renderApp();
-                triggerHaptic('notification', 'success');
-                showToast(currentFormType === 'income' ? "Kirim qo'shildi" : "Chiqim qo'shildi");
-            });
+            transactions.unshift(newTx);
+            saveTransactions();
+            closeAddSheet();
+            triggerHaptic('notification', 'success');
+            showToast(sheetType === 'income' ? 'Kirim qo\'shildi' : 'Chiqim qo\'shildi');
+            renderAll();
         }
 
         function deleteTransaction(id) {
-            triggerHaptic('impact', 'medium');
             transactions = transactions.filter(t => t.id !== id);
             saveTransactions();
-            renderApp();
+            triggerHaptic('impact', 'medium');
             showToast("O'chirildi");
+            renderAll();
         }
 
-        // --- FILTERS ---
-        function setFilterType(type) {
-            triggerHaptic('impact', 'light');
-            currentFilterType = type;
-            const tabs = {
-                all: document.getElementById('filterAll'),
-                expense: document.getElementById('filterExpense'),
-                income: document.getElementById('filterIncome')
-            };
-
-            Object.keys(tabs).forEach(key => {
-                tabs[key].className = key === type
-                    ? 'py-1.5 rounded-full text-xs font-semibold spent-surface spent-text shadow-xs transition'
-                    : 'py-1.5 rounded-full text-xs font-semibold spent-subtext transition';
-            });
-
-            renderApp();
-        }
-
-        function setChartTab(tab) {
-            triggerHaptic('impact', 'light');
-            currentChartTab = tab;
-            const expBtn = document.getElementById('chartTabExpense');
-            const incBtn = document.getElementById('chartTabIncome');
-
-            if (tab === 'expense') {
-                expBtn.className = 'px-3 py-1 rounded-full spent-surface spent-text shadow-xs transition';
-                incBtn.className = 'px-3 py-1 rounded-full spent-subtext transition';
-            } else {
-                incBtn.className = 'px-3 py-1 rounded-full spent-surface spent-text shadow-xs transition';
-                expBtn.className = 'px-3 py-1 rounded-full spent-subtext transition';
-            }
-            renderAnalytics();
-        }
-
-        // --- MODAL & CSV ---
-        function confirmClearAll() {
-            if (transactions.length === 0) {
-                showToast("Ro'yxat bo'sh", true);
-                return;
-            }
-            triggerHaptic('notification', 'warning');
-            modalCallback = () => {
-                transactions = [];
-                saveTransactions();
-                renderApp();
-                closeModal();
-                showToast("Tozalandi");
-            };
-            document.getElementById('confirmModal').classList.remove('hidden');
-            document.getElementById('modalConfirmBtn').onclick = modalCallback;
-        }
-
-        function closeModal() {
-            document.getElementById('confirmModal').classList.add('hidden');
-            modalCallback = null;
-        }
-
-        function exportCSV() {
-            if (transactions.length === 0) {
-                showToast("Ma'lumot yo'q", true);
-                return;
-            }
-            const headers = ['Sana', 'Turi', 'Kategoriya', 'Izoh', "Miqdor (so'm)"];
-            const rows = transactions.map(t => [
-                t.date,
-                t.type === 'income' ? 'Kirim' : 'Chiqim',
-                `"${t.category.replace(/"/g, '""')}"`,
-                `"${(t.description || '').replace(/"/g, '""')}"`,
-                t.type === 'income' ? t.amount : -t.amount
-            ]);
-            const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = `Moliya_Hisobot_${new Date().toISOString().split('T')[0]}.csv`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-            showToast("CSV yuklab olindi");
-        }
-
-        // --- DATA FILTERING & RENDERING ---
+        // --- FILTERING & RENDERING ---
         function getPeriodTransactions() {
-            const selectedMonth = document.getElementById('monthSelectPill').value;
-            const selectedYear = document.getElementById('yearSelectPill').value;
-
+            const year = document.getElementById('yearSelector').value;
+            const month = document.getElementById('monthSelector').value;
+            const prefix = `${year}-${month}`;
             return transactions
-                .filter(t => {
-                    if (!t.date) return true;
-                    const [y, m] = t.date.split('-');
-                    if (selectedYear !== 'all' && y !== selectedYear) return false;
-                    if (selectedMonth !== 'all' && m !== selectedMonth) return false;
-                    return true;
-                })
-                .sort((a, b) => new Date(b.date) - new Date(a.date) || b.id - a.id);
+                .filter(t => (t.date || '').startsWith(prefix))
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
         }
 
-        function getFilteredTransactions() {
-            const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
-            return getPeriodTransactions().filter(t => {
-                if (currentFilterType !== 'all' && t.type !== currentFilterType) return false;
-                if (searchQuery) {
-                    const matchDesc = (t.description || '').toLowerCase().includes(searchQuery);
-                    const matchCat = (t.category || '').toLowerCase().includes(searchQuery);
-                    if (!matchDesc && !matchCat) return false;
-                }
-                return true;
-            });
+        function handlePeriodChange() {
+            triggerHaptic('impact', 'light');
+            renderAll();
         }
 
-        function renderSummary() {
+        function renderAll() {
             const periodTx = getPeriodTransactions();
-            let incomeSum = 0;
-            let expenseSum = 0;
-            let incomeCount = 0;
-            let expenseCount = 0;
+
+            let totalIncome = 0;
+            let totalExpense = 0;
+            let incCount = 0;
+            let expCount = 0;
 
             periodTx.forEach(t => {
                 if (t.type === 'income') {
-                    incomeSum += t.amount;
-                    incomeCount++;
+                    totalIncome += t.amount;
+                    incCount++;
                 } else {
-                    expenseSum += t.amount;
-                    expenseCount++;
+                    totalExpense += t.amount;
+                    expCount++;
                 }
             });
 
-            const balance = incomeSum - expenseSum;
-            document.getElementById('totalExpense').textContent = formatUZS(expenseSum);
-            document.getElementById('totalIncome').textContent = formatUZS(incomeSum);
-            document.getElementById('totalBalance').textContent = (balance < 0 ? '-' : '') + formatUZS(balance);
+            const balance = totalIncome - totalExpense;
 
-            document.getElementById('expenseCountPill').textContent = `${expenseCount} ta`;
-            document.getElementById('incomeCountPill').textContent = `${incomeCount} ta`;
-            document.getElementById('greetingSubtitle').textContent = `Tanlangan davrda ${periodTx.length} ta amaliyot mavjud`;
+            document.getElementById('monthlyActivitySubtitle').textContent = `Tanlangan davrda ${periodTx.length} ta amaliyot mavjud`;
+            document.getElementById('totalExpenseAmount').textContent = formatCurrency(totalExpense);
+            document.getElementById('totalIncomeAmount').textContent = formatCurrency(totalIncome);
+            document.getElementById('totalBalanceAmount').textContent = formatCurrency(balance);
 
-            const statusBadge = document.getElementById('balanceStatusBadge');
-            if (balance > 0) statusBadge.textContent = 'Ijobiy';
-            else if (balance < 0) statusBadge.textContent = 'Manfiy';
-            else statusBadge.textContent = 'Qoldiq';
+            document.getElementById('expenseCountPill').textContent = `${expCount} ta`;
+            document.getElementById('incomeCountPill').textContent = `${incCount} ta`;
+
+            const badge = document.getElementById('balanceStatusBadge');
+            if (balance > 0) badge.textContent = 'Ijobiy';
+            else if (balance < 0) badge.textContent = 'Kamomad';
+            else badge.textContent = 'Barqaror';
+
+            renderRecentList(periodTx);
+            renderFullList(periodTx);
+            renderAnalytics(periodTx);
+            lucide.createIcons();
         }
 
-        function renderRecentList() {
-            const container = document.getElementById('recentTransactionsList');
-            const recent = getPeriodTransactions().slice(0, 4);
-
-            if (recent.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-6">
-                        <p class="text-xs font-medium text-zinc-400">Tanlangan oyda amaliyotlar yo'q</p>
-                        <button type="button" onclick="openAddSheet('expense')" class="mt-2 text-xs font-bold text-[#f34e11]">+ Yangi qo'shish</button>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = recent.map(item => buildTransactionRowHTML(item, false)).join('');
-        }
-
-        function renderTransactionList() {
-            const listContainer = document.getElementById('transactionList');
-            const filtered = getFilteredTransactions();
-
-            if (filtered.length === 0) {
-                listContainer.innerHTML = `
-                    <div class="text-center py-10">
-                        <p class="text-sm font-bold spent-text">Amaliyotlar topilmadi</p>
-                        <p class="text-xs text-zinc-400 mt-1">Boshqa oyni tanlang yoki yangi yozuv qo'shing</p>
-                    </div>
-                `;
-                return;
-            }
-
-            listContainer.innerHTML = filtered.map(item => buildTransactionRowHTML(item, true)).join('');
-        }
-
-        function buildTransactionRowHTML(item, allowDelete) {
-            const meta = getCategoryMeta(item.type, item.category);
-            const isIncome = item.type === 'income';
-            const amountClass = isIncome ? 'text-[#2896db]' : 'text-[#f34e11]';
-            const iconBg = isIncome ? 'bg-sky-500/15 text-[#43b5f9]' : 'bg-orange-500/15 text-[#f34e11]';
+        function buildTransactionRowHTML(tx, allowDelete = false) {
+            const meta = getCategoryMeta(tx.type, tx.category);
+            const isIncome = tx.type === 'income';
+            const sign = isIncome ? '+' : '-';
+            const amountColor = isIncome ? 'text-[#43b5f9]' : 'text-[#f34e11]';
+            const titleText = tx.note ? tx.note : meta.name;
 
             return `
                 <div class="flex items-center justify-between gap-3 py-2.5 px-3 rounded-2xl spent-row transition">
                     <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-10 h-10 rounded-full ${iconBg} flex items-center justify-center shrink-0">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="background-color: ${meta.color}18; color: ${meta.color};">
                             <i data-lucide="${meta.icon}" class="w-4 h-4"></i>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-sm font-bold spent-text truncate">${escapeHTML(item.description || item.category)}</p>
-                            <p class="text-[11px] font-medium text-zinc-400 truncate">${escapeHTML(item.category)} • ${formatDateUz(item.date)}</p>
+                            <p class="text-[13px] sm:text-sm font-bold spent-text truncate">${escapeHTML(titleText)}</p>
+                            <p class="text-[11px] text-zinc-400 truncate">${escapeHTML(meta.name)} • ${formatShortDate(tx.date)}</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
-                        <span class="text-xs sm:text-sm font-extrabold ${amountClass} whitespace-nowrap">
-                            ${formatUZS(item.amount, true, item.type)}
+                        <span class="text-xs sm:text-sm font-bold ${amountColor}">
+                            ${sign}${formatCurrency(tx.amount)}
                         </span>
                         ${allowDelete ? `
-                            <button type="button" onclick="deleteTransaction(${item.id})" class="p-1.5 text-zinc-400 hover:text-rose-500 rounded-full">
+                            <button type="button" onclick="deleteTransaction('${tx.id}')" class="p-1.5 text-zinc-400 hover:text-rose-500">
                                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                             </button>
                         ` : ''}
@@ -1045,105 +1253,175 @@
             `;
         }
 
-        function renderAnalytics() {
-            const container = document.getElementById('analyticsContent');
-            const filteredByType = getPeriodTransactions().filter(t => t.type === currentChartTab);
-            const total = filteredByType.reduce((acc, item) => acc + item.amount, 0);
+        function renderRecentList(periodTx) {
+            const container = document.getElementById('recentTransactionsList');
+            const recent = periodTx.slice(0, 4);
 
-            if (filteredByType.length === 0 || total === 0) {
+            if (recent.length === 0) {
                 container.innerHTML = `
-                    <div class="text-center py-8 px-4 spent-pill rounded-2xl">
-                        <p class="text-xs font-semibold text-zinc-500">Tanlangan davrda ${currentChartTab === 'expense' ? 'chiqimlar' : 'kirimlar'} yo'q</p>
+                    <div class="py-6 text-center">
+                        <p class="text-xs text-zinc-400">Hozircha amaliyotlar yo'q</p>
+                        <button type="button" onclick="openAddSheet('expense')" class="mt-2 text-xs font-bold text-[#f34e11]">+ Birinchisini qo'shish</button>
                     </div>
                 `;
                 return;
             }
+            container.innerHTML = recent.map(tx => buildTransactionRowHTML(tx, false)).join('');
+        }
 
-            const grouped = {};
-            filteredByType.forEach(t => {
-                grouped[t.category] = (grouped[t.category] || 0) + t.amount;
+        function renderFullList(periodTx) {
+            const container = document.getElementById('fullTransactionsList');
+            const query = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+            const typeFilter = document.getElementById('typeFilter').value;
+
+            const filtered = periodTx.filter(tx => {
+                if (typeFilter !== 'all' && tx.type !== typeFilter) return false;
+                if (query) {
+                    const meta = getCategoryMeta(tx.type, tx.category);
+                    const hay = `${tx.note || ''} ${meta.name}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
             });
 
-            const sortedCategories = Object.entries(grouped)
-                .map(([name, amount]) => {
-                    const meta = getCategoryMeta(currentChartTab, name);
-                    return {
-                        name,
-                        amount,
-                        percent: Math.round((amount / total) * 100),
-                        exactPercent: (amount / total) * 100,
-                        color: meta.color
-                    };
-                })
+            if (filtered.length === 0) {
+                container.innerHTML = `<p class="py-8 text-center text-xs text-zinc-400">Amaliyotlar topilmadi</p>`;
+                return;
+            }
+            container.innerHTML = filtered.map(tx => buildTransactionRowHTML(tx, true)).join('');
+        }
+
+        function switchChartMode(mode) {
+            chartMode = mode;
+            const btnExp = document.getElementById('chartTabExpense');
+            const btnInc = document.getElementById('chartTabIncome');
+
+            if (mode === 'expense') {
+                btnExp.className = 'px-3 py-1 rounded-full text-xs font-bold bg-[#f34e11] text-white transition';
+                btnInc.className = 'px-3 py-1 rounded-full text-xs font-bold spent-subtext transition';
+            } else {
+                btnInc.className = 'px-3 py-1 rounded-full text-xs font-bold bg-[#43b5f9] text-white transition';
+                btnExp.className = 'px-3 py-1 rounded-full text-xs font-bold spent-subtext transition';
+            }
+            renderAll();
+        }
+
+        function renderAnalytics(periodTx) {
+            const container = document.getElementById('categoryBreakdownList');
+            const items = periodTx.filter(t => t.type === chartMode);
+            const total = items.reduce((s, t) => s + t.amount, 0);
+
+            if (total === 0) {
+                container.innerHTML = `<p class="py-6 text-center text-xs text-zinc-400">Ushbu davr uchun ma'lumot mavjud emas</p>`;
+                return;
+            }
+
+            const grouped = {};
+            items.forEach(t => { grouped[t.category] = (grouped[t.category] || 0) + t.amount; });
+
+            const sorted = Object.entries(grouped)
+                .map(([catId, amount]) => ({ meta: getCategoryMeta(chartMode, catId), amount, pct: Math.round((amount / total) * 100) }))
                 .sort((a, b) => b.amount - a.amount);
 
-            const radius = 36;
-            const circumference = 2 * Math.PI * radius;
-            let cumulativePercent = 0;
-
-            const donutSegments = sortedCategories.map(cat => {
-                const strokeDasharray = `${(cat.exactPercent / 100) * circumference} ${circumference}`;
-                const strokeDashoffset = -((cumulativePercent / 100) * circumference);
-                cumulativePercent += cat.exactPercent;
-                return `<circle cx="48" cy="48" r="${radius}" fill="transparent" stroke="${cat.color}" stroke-width="11"
-                            stroke-dasharray="${strokeDasharray}" stroke-dashoffset="${strokeDashoffset}"></circle>`;
-            }).join('');
-
-            const barsHTML = sortedCategories.map(cat => `
-                <div class="space-y-1">
+            container.innerHTML = sorted.map(row => `
+                <div class="space-y-1.5">
                     <div class="flex items-center justify-between text-xs">
-                        <div class="flex items-center gap-2 font-semibold spent-text">
-                            <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${cat.color}"></span>
-                            <span>${cat.name}</span>
-                        </div>
-                        <div>
-                            <span class="font-bold spent-text">${formatUZS(cat.amount)}</span>
-                            <span class="text-zinc-400 ml-1">(${cat.percent}%)</span>
-                        </div>
+                        <span class="font-bold spent-text">${escapeHTML(row.meta.name)}</span>
+                        <span class="font-semibold spent-subtext">${formatCurrency(row.amount)} (${row.pct}%)</span>
                     </div>
                     <div class="w-full h-2 spent-pill rounded-full overflow-hidden">
-                        <div class="h-full rounded-full" style="width: ${Math.max(cat.exactPercent, 3)}%; background-color: ${cat.color}"></div>
+                        <div class="h-full rounded-full" style="width: ${row.pct}%; background-color: ${row.meta.color};"></div>
                     </div>
                 </div>
             `).join('');
-
-            container.innerHTML = `
-                <div class="flex items-center gap-4 p-3.5 spent-pill rounded-2xl">
-                    <div class="relative w-24 h-24 shrink-0">
-                        <svg class="w-24 h-24 -rotate-90" viewBox="0 0 96 96">
-                            <circle cx="48" cy="48" r="${radius}" fill="transparent" stroke="rgba(161, 161, 170, 0.25)" stroke-width="11"></circle>
-                            ${donutSegments}
-                        </svg>
-                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                            <span class="text-[10px] font-bold text-zinc-400 uppercase">Jami</span>
-                            <span class="text-xs font-extrabold spent-text">${sortedCategories.length} tur</span>
-                        </div>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <p class="text-xs spent-subtext font-semibold">Jami ${currentChartTab === 'expense' ? 'chiqim' : 'kirim'}</p>
-                        <p class="text-lg font-extrabold spent-text truncate mt-0.5">${formatUZS(total)}</p>
-                        <p class="text-[11px] spent-subtext mt-1 truncate">Eng katta: <span class="font-bold spent-text">${sortedCategories[0].name}</span></p>
-                    </div>
-                </div>
-                <div class="space-y-3 pt-1">${barsHTML}</div>
-            `;
         }
 
-        function escapeHTML(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+        // --- ACTIONS & BOT INTEGRATION ---
+        function sendSummaryToBot() {
+            const periodTx = getPeriodTransactions();
+            const inc = periodTx.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+            const exp = periodTx.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+
+            const payload = {
+                action: 'financial_report',
+                period: `${document.getElementById('yearSelector').value}-${document.getElementById('monthSelector').value}`,
+                income: inc,
+                expense: exp,
+                balance: inc - exp
+            };
+
+            if (tg && typeof tg.sendData === 'function' && tg.initData) {
+                try {
+                    tg.sendData(JSON.stringify(payload));
+                    return;
+                } catch (_) {}
+            }
+            triggerHaptic('notification', 'success');
+            showToast(`Balans: ${formatCurrency(inc - exp)}`);
         }
 
-        function renderApp() {
-            renderSummary();
-            renderRecentList();
-            renderAnalytics();
-            renderTransactionList();
-            lucide.createIcons();
+        function exportToCSV() {
+            const periodTx = getPeriodTransactions();
+            if (!periodTx.length) {
+                showToast("Eksport uchun ma'lumot yo'q");
+                return;
+            }
+            const rows = [['Sana', 'Turi', 'Kategoriya', 'Izoh', 'Miqdor']];
+            periodTx.forEach(t => {
+                const meta = getCategoryMeta(t.type, t.category);
+                rows.push([t.date, t.type === 'income' ? 'Kirim' : 'Chiqim', meta.name, `"${(t.note || '').replace(/"/g, '""')}"`, t.amount]);
+            });
+            const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Moliyaviy_Hisobotim_${document.getElementById('yearSelector').value}_${document.getElementById('monthSelector').value}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('CSV fayl yuklandi');
         }
+
+        function loadSampleData() {
+            transactions = [...getDefaultSampleData(), ...transactions];
+            saveTransactions();
+            triggerHaptic('notification', 'success');
+            showToast("Namuna ma'lumotlar qo'shildi");
+            renderAll();
+        }
+
+        function confirmClearAll() {
+            transactions = [];
+            saveTransactions();
+            triggerHaptic('impact', 'heavy');
+            showToast('Barcha yozuvlar tozalandi');
+            renderAll();
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            el.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2400);
+        }
+
+        // --- BOOTSTRAP ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initTelegramMiniApp();
+
+            const now = new Date();
+            const curMonth = String(now.getMonth() + 1).padStart(2, '0');
+            const curYear = String(now.getFullYear());
+            document.getElementById('monthSelector').value = curMonth;
+            if (document.querySelector(`#yearSelector option[value="${curYear}"]`)) {
+                document.getElementById('yearSelector').value = curYear;
+            }
+
+            loadTransactions();
+            renderAll();
+        });
     </script>
 </body>
 </html>
