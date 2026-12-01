@@ -171,11 +171,10 @@
                     <i id="themeIconSun" data-lucide="sun" class="w-4 h-4 text-amber-400 hidden"></i>
                     <i id="themeIconMoon" data-lucide="moon" class="w-4 h-4 spent-text"></i>
                 </button>
-                <!-- Notification / Bot Send Bell -->
-                <button type="button" onclick="sendSummaryToBot()" aria-label="Hisobotni botga yuborish"
-                    class="relative w-10 h-10 rounded-full spent-surface border shadow-xs flex items-center justify-center active:scale-95 transition">
-                    <i data-lucide="bell" class="w-4 h-4 spent-text fill-current"></i>
-                    <span class="w-2 h-2 rounded-full bg-[#f34e11] absolute top-2.5 right-2.5"></span>
+                <!-- Settings Modal Trigger -->
+                <button type="button" onclick="openSettingsModal()" aria-label="Sozlamalar"
+                    class="w-10 h-10 rounded-full spent-surface border shadow-xs flex items-center justify-center active:scale-95 transition">
+                    <i data-lucide="settings" class="w-4 h-4 spent-text"></i>
                 </button>
             </div>
         </header>
@@ -340,29 +339,6 @@
                     <!-- Rendered via JS -->
                 </div>
             </div>
-
-            <!-- Account & Data Actions -->
-            <div class="spent-surface rounded-[28px] p-5 shadow-xs border space-y-2.5">
-                <h3 class="text-sm font-bold spent-text mb-2">Sozlamalar va eksport</h3>
-                <button type="button" onclick="openAdminPanel()" class="w-full py-3 px-4 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
-                    <i data-lucide="shield-check" class="w-4 h-4 text-[#f34e11]"></i>
-                    Admin Panel (Foydalanuvchilar statistikasi)
-                </button>
-                <button type="button" onclick="sendSummaryToBot()" class="w-full py-3 px-4 rounded-2xl bg-[#f34e11] text-white font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
-                    <i data-lucide="send" class="w-4 h-4"></i>
-                    Hisobotni Telegram botga yuborish
-                </button>
-                <div class="grid grid-cols-2 gap-2.5 pt-1">
-                    <button type="button" onclick="loadSampleData()" class="py-2.5 px-3 rounded-2xl spent-pill text-xs font-semibold spent-text flex items-center justify-center gap-1.5">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
-                        Namuna yuklash
-                    </button>
-                    <button type="button" onclick="confirmClearAll()" class="py-2.5 px-3 rounded-2xl bg-rose-500/15 text-rose-500 text-xs font-semibold flex items-center justify-center gap-1.5">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        Tozalash
-                    </button>
-                </div>
-            </div>
         </section>
 
         <!-- TAB 4: ADMIN PANEL -->
@@ -515,6 +491,57 @@
                     Kirish
                 </button>
             </form>
+        </div>
+    </div>
+
+    <!-- Settings & Export Modal -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeSettingsModal()" class="absolute inset-0 bg-black/50 backdrop-blur-xs"></div>
+        <div class="absolute inset-x-0 bottom-0 max-w-md mx-auto spent-surface rounded-t-[32px] p-6 pb-8 shadow-2xl border-t space-y-4">
+            <div class="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto"></div>
+
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-full spent-pill flex items-center justify-center spent-text">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display text-lg font-extrabold spent-text">Sozlamalar va eksport</h3>
+                        <p class="text-[11px] spent-subtext">Boshqaruv, hisobot va admin panel</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-full spent-pill flex items-center justify-center spent-subtext">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+                <button type="button" onclick="closeSettingsModal(); openAdminPanel();" class="w-full py-3.5 px-4 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-[#f34e11]"></i>
+                    Admin Panel (Foydalanuvchilar statistikasi)
+                </button>
+
+                <button type="button" onclick="closeSettingsModal(); sendSummaryToBot();" class="w-full py-3.5 px-4 rounded-2xl bg-[#f34e11] text-white font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    Hisobotni Telegram botga yuborish
+                </button>
+
+                <button type="button" onclick="closeSettingsModal(); exportToCSV();" class="w-full py-3 px-4 rounded-2xl spent-pill spent-text font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                    <i data-lucide="download" class="w-4 h-4 text-[#43b5f9]"></i>
+                    CSV (Excel) formatida yuklab olish
+                </button>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button type="button" onclick="closeSettingsModal(); loadSampleData();" class="py-3 px-3 rounded-2xl spent-pill text-xs font-semibold spent-text flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
+                        Namuna yuklash
+                    </button>
+                    <button type="button" onclick="closeSettingsModal(); confirmClearAll();" class="py-3 px-3 rounded-2xl bg-rose-500/15 text-rose-500 text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        Tozalash
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1103,6 +1130,16 @@
 
         function closeAddSheet() {
             document.getElementById('addSheetModal').classList.add('hidden');
+        }
+
+        function openSettingsModal() {
+            triggerHaptic('impact', 'light');
+            document.getElementById('settingsModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.add('hidden');
         }
 
         function setSheetType(type) {
