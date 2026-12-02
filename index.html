@@ -898,6 +898,14 @@
             ['uz', 'ru', 'en'].forEach(code => {
                 const btn = document.getElementById(`langBtn${code.charAt(0).toUpperCase() + code.slice(1)}`);
                 if (!btn) return;
+                if (code === currentLang) {
+                    btn.className = 'py-2 rounded-xl text-xs font-bold bg-[#f34e11] text-white transition';
+                } else {
+                    btn.className = 'py-2 rounded-xl text-xs font-bold spent-pill spent-text transition';
+                }
+            });
+        }
+
         function syncTelegramColors(isDark) {
             if (!tg) return;
             const bgColor = isDark ? '#0f0f11' : '#f7f7f7';
@@ -1363,20 +1371,6 @@
             return { ...found, name: translatedName };
         }
 
-        function formatShortDate(dateStr) {
-            if (!dateStr) return '';
-            const parts = dateStr.split('-');
-            if (parts.length !== 3) return dateStr;
-            const day = parseInt(parts[2], 10);
-            const mon = MONTH_NAMES[parts[1]] || parts[1];
-            return `${day}-${mon}`;
-        }
-
-        function getCategoryMeta(type, catId) {
-            const list = CATEGORIES[type] || [];
-            return list.find(c => c.id === catId) || { name: 'Boshqa', icon: 'circle', color: '#71717a' };
-        }
-
         function escapeHTML(str) {
             return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
         }
@@ -1500,14 +1494,6 @@
             saveTransactions();
             triggerHaptic('impact', 'medium');
             showToast(t('toastDeleted'));
-            renderAll();
-        }
-
-        function deleteTransaction(id) {
-            transactions = transactions.filter(t => t.id !== id);
-            saveTransactions();
-            triggerHaptic('impact', 'medium');
-            showToast("O'chirildi");
             renderAll();
         }
 
