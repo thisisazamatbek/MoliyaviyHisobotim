@@ -577,49 +577,6 @@
                 </button>
             </div>
 
-            <div class="space-y-2.5 pt-1">
-                <button type="button" onclick="closeSettingsModal(); openAdminPanel();" class="w-full py-3.5 px-4 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
-                    <i data-lucide="shield-check" class="w-4 h-4 text-[#f34e11]"></i>
-                    Admin Panel (Foydalanuvchilar statistikasi)
-                </button>
-
-                <button type="button" onclick="closeSettingsModal(); sendSummaryToBot();" class="w-full py-3.5 px-4 rounded-2xl bg-[#f34e11] text-white font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
-                    <i data-lucide="send" class="w-4 h-4"></i>
-                    Hisobotni Telegram botga yuborish
-                </button>
-
-                <button type="button" onclick="closeSettingsModal(); exportToCSV();" class="w-full py-3 px-4 rounded-2xl spent-pill spent-text font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
-                    <i data-lucide="download" class="w-4 h-4 text-[#43b5f9]"></i>
-                    CSV (Excel) formatida yuklab olish
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Floating Bottom Navigation Bar -->
-    <nav class="fixed inset-x-0 dock-bottom-position z-40 px-5 pointer-events-none">
-        <div class="max-w-md mx-auto flex items-center justify-between gap-3">
-            <!-- Left 3-Tab Pill Container -->
-            <div class="floating-dock rounded-full p-1.5 flex items-center justify-between flex-1 pointer-events-auto">
-                <button type="button" id="navBtnHome" onclick="switchBottomTab('home')"
-                    class="dock-pill-active flex-1 py-2 px-3 rounded-full flex flex-col items-center justify-center gap-0.5 text-[#f34e11] transition">
-                    <i data-lucide="home" class="w-5 h-5"></i>
-                    <span class="text-[10px] font-bold">Asosiy</span>
-                </button>
-
-                <button type="button" id="navBtnHistory" onclick="switchBottomTab('history')"
-                    class="flex-1 py-2 px-3 rounded-full flex flex-col items-center justify-center gap-0.5 spent-subtext transition">
-                    <i data-lucide="history" class="w-5 h-5"></i>
-                    <span class="text-[10px] font-semibold">Tarix</span>
-                </button>
-
-                <button type="button" id="navBtnAnalytics" onclick="switchBottomTab('analytics')"
-                    class="flex-1 py-2 px-3 rounded-full flex flex-col items-center justify-center gap-0.5 spent-subtext transition">
-                    <i data-lucide="pie-chart" class="w-5 h-5"></i>
-                    <span class="text-[10px] font-semibold">Tahlil</span>
-                </button>
-            </div>
-
             <!-- Right Circular (+) Action Button -->
             <button type="button" onclick="openAddSheet('expense')" aria-label="Yangi amaliyot qo'shish"
                 class="floating-dock w-14 h-14 rounded-full flex items-center justify-center spent-text pointer-events-auto active:scale-90 transition shrink-0">
@@ -941,14 +898,14 @@
             ['uz', 'ru', 'en'].forEach(code => {
                 const btn = document.getElementById(`langBtn${code.charAt(0).toUpperCase() + code.slice(1)}`);
                 if (!btn) return;
-                if (code === currentLang) {
-                    btn.className = 'py-2 rounded-xl text-xs font-bold bg-[#f34e11] text-white transition';
-                } else {
-                    btn.className = 'py-2 rounded-xl text-xs font-bold spent-pill spent-text transition';
-                }
-            });
-
-            setSheetType(sheetType);
+        function syncTelegramColors(isDark) {
+            if (!tg) return;
+            const bgColor = isDark ? '#0f0f11' : '#f7f7f7';
+            try {
+                if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor(bgColor);
+                if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor(bgColor);
+                if (typeof tg.setBottomBarColor === 'function') tg.setBottomBarColor(bgColor);
+            } catch (_) {}
         }
 
         function applyTheme(isDark, savePref = true) {
@@ -1768,37 +1725,6 @@
             link.click();
             document.body.removeChild(link);
             showToast(t('toastCsvDone'));
-        }
-            const rows = [['Sana', 'Turi', 'Kategoriya', 'Izoh', 'Miqdor']];
-            periodTx.forEach(t => {
-                const meta = getCategoryMeta(t.type, t.category);
-                rows.push([t.date, t.type === 'income' ? 'Kirim' : 'Chiqim', meta.name, `"${(t.note || '').replace(/"/g, '""')}"`, t.amount]);
-            });
-            const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = `Moliyaviy_Hisobotim_${document.getElementById('yearSelector').value}_${document.getElementById('monthSelector').value}.csv`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            showToast('CSV fayl yuklandi');
-        }
-
-        function loadSampleData() {
-            transactions = [...getDefaultSampleData(), ...transactions];
-            saveTransactions();
-            triggerHaptic('notification', 'success');
-            showToast("Namuna ma'lumotlar qo'shildi");
-            renderAll();
-        }
-
-        function confirmClearAll() {
-            transactions = [];
-            saveTransactions();
-            triggerHaptic('impact', 'heavy');
-            showToast('Barcha yozuvlar tozalandi');
-            renderAll();
         }
 
         let toastTimer;
