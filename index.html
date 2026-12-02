@@ -442,20 +442,24 @@
                         <i data-lucide="lock" class="w-4 h-4 text-[#f34e11]"></i>
                         <h3 class="text-sm font-bold spent-text">Admin panel paroli</h3>
                     </div>
-                    <span id="adminPassStatusBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500">O'rnatilmagan</span>
+                    <span id="adminPassStatusBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500">Himoyalangan</span>
                 </div>
                 <p class="text-xs spent-subtext leading-relaxed">
-                    Admin panelga begonalar kirmasligi uchun parol o'rnating yoki yangilang.
+                    Admin panel parolini shu yerdan o'zgartirishingiz mumkin. Server API ulangan bo'lsa, yangi parol barcha foydalanuvchilar uchun avtomatik yangilanadi.
                 </p>
-                <div class="flex gap-2">
-                    <input type="password" id="newAdminPasswordInput" placeholder="Yangi parol kiriting..."
-                        class="flex-1 px-3.5 py-2.5 spent-pill rounded-2xl text-xs spent-text focus:outline-none">
-                    <button type="button" onclick="saveAdminPassword()" class="px-4 py-2.5 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-bold shrink-0">
-                        Saqlash
-                    </button>
+                <div class="space-y-2">
+                    <input type="password" id="currentAdminPasswordInput" placeholder="Joriy parolni kiriting"
+                        class="w-full px-3.5 py-2.5 spent-pill rounded-2xl text-xs spent-text focus:outline-none">
+                    <div class="flex gap-2">
+                        <input type="password" id="newAdminPasswordInput" placeholder="Yangi parol (kamida 4 ta belgi)"
+                            class="flex-1 px-3.5 py-2.5 spent-pill rounded-2xl text-xs spent-text focus:outline-none">
+                        <button type="button" onclick="saveAdminPassword()" class="px-4 py-2.5 rounded-2xl bg-[#f34e11] text-white text-xs font-bold shrink-0 active:scale-95 transition">
+                            O'zgartirish
+                        </button>
+                    </div>
                 </div>
-                <button id="removeAdminPassBtn" type="button" onclick="removeAdminPassword()" class="hidden w-full py-2 rounded-2xl bg-rose-500/15 text-rose-500 text-xs font-semibold">
-                    Parolni o'chirish
+                <button id="removeAdminPassBtn" type="button" onclick="lockAdminSession()" class="w-full py-2 rounded-2xl bg-rose-500/15 text-rose-500 text-xs font-semibold">
+                    Admin panelni qulflash (Chiqish)
                 </button>
             </div>
         </section>
@@ -737,22 +741,29 @@
         const ADMIN_REGISTRY_KEY = 'uz_moliya_admin_users_v1';
         const ADMIN_API_KEY = 'uz_moliya_admin_api_url';
         const ADMIN_PASS_KEY = 'uz_moliya_admin_password';
+        const MASTER_ADMIN_PASSWORD = 'admin';
         let isAdminUnlocked = false;
 
+        function getEffectiveAdminPassword() {
+            return localStorage.getItem(ADMIN_PASS_KEY) || MASTER_ADMIN_PASSWORD;
+        }
+
         function recordUserActivity() {
-            const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-            const userId = tgUser && tgUser.id ? String(tgUser.id) : 'local_admin';
-            const fullName = tgUser
-                ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ')
-                : 'Siz (Joriy qurilma)';
-            const username = tgUser && tgUser.username ? `@${tgUser.username}` : 'Telegram Mini App';
+            let userId = storageUserPrefix;
+            let fullName = 'Mehmon foydalanuvchi';
+            let username = '@guest';
+
+            if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                const u = tg.initDataUnsafe.user;
+                userId = `tg_${u.id}`;
+                fullName = [u.first_name, u.last_name].filter(Boolean).join(' ') || 'Foydalanuvchi';
+                username = u.username ? `@${u.username}` : `ID: ${u.id}`;
+            }
 
             let registry = {};
             try {
                 registry = JSON.parse(localStorage.getItem(ADMIN_REGISTRY_KEY) || '{}');
-            } catch (_) {
-                registry = {};
-            }
+            } catch (_) {}
 
             const nowIso = new Date().toISOString();
             const existing = registry[userId] || {
@@ -782,11 +793,26 @@
             }
         }
 
-        function openAdminPanel() {
-            triggerHaptic('impact', 'medium');
-            const savedPassword = localStorage.getItem(ADMIN_PASS_KEY);
+        async function syncMasterPasswordFromServer() {
+            const apiUrl = localStorage.getItem(ADMIN_API_KEY);
+            if (!apiUrl) return;
+            try {
+                const res = await fetch(`${apiUrl.replace(/\/$/, '')}/admin/password`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.password) {
+                        localStorage.setItem(ADMIN_PASS_KEY, data.password);
+                    }
+                }
+            } catch (_) {}
+        }
 
-            if (savedPassword && !isAdminUnlocked) {
+        async function openAdminPanel() {
+            triggerHaptic('impact', 'medium');
+            await syncMasterPasswordFromServer();
+            const activePassword = getEffectiveAdminPassword();
+
+            if (activePassword && !isAdminUnlocked) {
                 const modal = document.getElementById('adminAuthModal');
                 const input = document.getElementById('adminLoginPasswordInput');
                 const errorText = document.getElementById('adminPassErrorText');
@@ -808,11 +834,11 @@
 
         function submitAdminPassword(e) {
             e.preventDefault();
-            const savedPassword = localStorage.getItem(ADMIN_PASS_KEY);
+            const activePassword = getEffectiveAdminPassword();
             const entered = document.getElementById('adminLoginPasswordInput').value;
             const errorText = document.getElementById('adminPassErrorText');
 
-            if (entered === savedPassword) {
+            if (entered === activePassword) {
                 isAdminUnlocked = true;
                 triggerHaptic('notification', 'success');
                 closeAdminAuthModal();
@@ -838,43 +864,57 @@
         }
 
         function updateAdminPasswordUI() {
-            const hasPass = Boolean(localStorage.getItem(ADMIN_PASS_KEY));
             const badge = document.getElementById('adminPassStatusBadge');
-            const removeBtn = document.getElementById('removeAdminPassBtn');
-            const input = document.getElementById('newAdminPasswordInput');
+            const curInput = document.getElementById('currentAdminPasswordInput');
+            const newInput = document.getElementById('newAdminPasswordInput');
 
-            input.value = '';
-            if (hasPass) {
-                badge.textContent = "Himoyalangan";
-                badge.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500";
-                removeBtn.classList.remove('hidden');
-            } else {
-                badge.textContent = "O'rnatilmagan";
-                badge.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full spent-pill spent-subtext";
-                removeBtn.classList.add('hidden');
-            }
+            if (curInput) curInput.value = '';
+            if (newInput) newInput.value = '';
+            badge.textContent = "Himoyalangan";
+            badge.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500";
         }
 
-        function saveAdminPassword() {
+        async function saveAdminPassword() {
+            const currentPass = document.getElementById('currentAdminPasswordInput').value;
             const newPass = document.getElementById('newAdminPasswordInput').value.trim();
-            if (!newPass || newPass.length < 4) {
-                triggerHaptic('notification', 'warning');
-                showToast("Parol kamida 4 ta belgidan iborat bo'lsin");
+            const activePass = getEffectiveAdminPassword();
+
+            if (currentPass !== activePass) {
+                triggerHaptic('notification', 'error');
+                showToast("Joriy parol noto'g'ri!");
                 return;
             }
+
+            if (!newPass || newPass.length < 4) {
+                triggerHaptic('notification', 'warning');
+                showToast("Yangi parol kamida 4 ta belgidan iborat bo'lsin");
+                return;
+            }
+
             localStorage.setItem(ADMIN_PASS_KEY, newPass);
             isAdminUnlocked = true;
+
+            const apiUrl = localStorage.getItem(ADMIN_API_KEY);
+            if (apiUrl) {
+                try {
+                    await fetch(`${apiUrl.replace(/\/$/, '')}/admin/password`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ old_password: currentPass, new_password: newPass })
+                    });
+                } catch (_) {}
+            }
+
             triggerHaptic('notification', 'success');
             updateAdminPasswordUI();
-            showToast("Admin panel paroli saqlandi");
+            showToast("Admin panel paroli muvaffaqiyatli o'zgartirildi");
         }
 
-        function removeAdminPassword() {
-            localStorage.removeItem(ADMIN_PASS_KEY);
+        function lockAdminSession() {
             isAdminUnlocked = false;
             triggerHaptic('impact', 'medium');
-            updateAdminPasswordUI();
-            showToast("Admin panel paroli o'chirildi");
+            switchBottomTab('home');
+            showToast("Admin panel qulflandi");
         }
 
         function saveAdminApiUrl() {
