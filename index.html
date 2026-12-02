@@ -183,11 +183,7 @@
         <main id="tabHome" class="mt-5 space-y-5">
             <!-- Greeting Section -->
             <div>
-                <div class="flex items-center gap-2 text-xs font-semibold spent-text">
-                    <span class="w-2 h-2 rounded-full bg-current inline-block"></span>
-                    <span>Umumiy ko'rinish</span>
-                </div>
-                <h2 id="greetingTitle" class="font-display text-[28px] sm:text-[32px] font-extrabold tracking-tight spent-text mt-1 leading-tight">
+                <h2 id="greetingTitle" class="font-display text-[28px] sm:text-[32px] font-extrabold tracking-tight spent-text leading-tight">
                     Salom, Foydalanuvchi!
                 </h2>
                 <p id="monthlyActivitySubtitle" class="text-[13px] font-medium spent-subtext mt-0.5">
@@ -231,7 +227,7 @@
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2 text-xs font-semibold text-white/95">
                             <span class="w-1.5 h-1.5 rounded-full bg-white inline-block"></span>
-                            <span>Chiqimlar</span>
+                            <span data-i18n="expenses">Chiqimlar</span>
                         </div>
                         <span id="expenseCountPill" class="text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full">0 ta</span>
                     </div>
@@ -245,7 +241,7 @@
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2 text-xs font-semibold text-white/95">
                             <span class="w-1.5 h-1.5 rounded-full bg-white inline-block"></span>
-                            <span>Kirimlar</span>
+                            <span data-i18n="incomes">Kirimlar</span>
                         </div>
                         <span id="incomeCountPill" class="text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full">0 ta</span>
                     </div>
@@ -259,7 +255,7 @@
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2 text-xs font-semibold text-white/95">
                             <span class="w-1.5 h-1.5 rounded-full bg-white inline-block"></span>
-                            <span>Jami balans</span>
+                            <span data-i18n="totalBalance">Jami balans</span>
                         </div>
                         <span id="balanceStatusBadge" class="text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full">Barqaror</span>
                     </div>
@@ -274,9 +270,9 @@
                 <div class="flex items-center justify-between mb-3.5">
                     <div class="flex items-center gap-2 text-xs font-bold spent-text">
                         <span class="w-2 h-2 rounded-full bg-current inline-block"></span>
-                        <span>So'nggi amaliyotlar</span>
+                        <span data-i18n="recentTx">So'nggi amaliyotlar</span>
                     </div>
-                    <button type="button" onclick="switchBottomTab('history')" class="text-xs font-semibold spent-subtext hover:opacity-80">
+                    <button type="button" onclick="switchBottomTab('history')" data-i18n="seeAll" class="text-xs font-semibold spent-subtext hover:opacity-80">
                         Barchasi
                     </button>
                 </div>
@@ -291,7 +287,7 @@
         <section id="tabHistory" class="hidden mt-5 space-y-4">
             <div class="spent-surface rounded-[28px] p-5 shadow-xs border space-y-3.5">
                 <div class="flex items-center justify-between">
-                    <h2 class="font-display text-lg font-extrabold spent-text">Barcha amaliyotlar</h2>
+                    <h2 data-i18n="allTx" class="font-display text-lg font-extrabold spent-text">Barcha amaliyotlar</h2>
                     <button type="button" onclick="exportToCSV()" class="text-xs font-semibold px-3 py-1.5 rounded-full spent-pill spent-text flex items-center gap-1.5">
                         <i data-lucide="download" class="w-3.5 h-3.5"></i>
                         CSV
@@ -307,9 +303,9 @@
                     </div>
                     <select id="typeFilter" onchange="renderAll()"
                         class="spent-pill spent-text text-xs font-semibold px-3 py-2.5 rounded-2xl focus:outline-none">
-                        <option value="all">Barchasi</option>
-                        <option value="expense">Chiqim</option>
-                        <option value="income">Kirim</option>
+                        <option value="all" data-i18n="filterAll">Barchasi</option>
+                        <option value="expense" data-i18n="filterExpense">Chiqim</option>
+                        <option value="income" data-i18n="filterIncome">Kirim</option>
                     </select>
                 </div>
 
@@ -324,7 +320,7 @@
             <!-- Category Breakdown -->
             <div class="spent-surface rounded-[28px] p-5 shadow-xs border space-y-4">
                 <div class="flex items-center justify-between">
-                    <h2 class="font-display text-lg font-extrabold spent-text">Kategoriya tahlili</h2>
+                    <h2 data-i18n="catAnalytics" class="font-display text-lg font-extrabold spent-text">Kategoriya tahlili</h2>
                     <div class="flex p-1 spent-pill rounded-full">
                         <button type="button" id="chartTabExpense" onclick="switchChartMode('expense')" class="px-3 py-1 rounded-full text-xs font-bold bg-[#f34e11] text-white transition">
                             Chiqim
@@ -510,12 +506,74 @@
                         <i data-lucide="settings" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h3 class="font-display text-lg font-extrabold spent-text">Sozlamalar va eksport</h3>
-                        <p class="text-[11px] spent-subtext">Boshqaruv, hisobot va admin panel</p>
+                        <h3 data-i18n="settingsTitle" class="font-display text-lg font-extrabold spent-text">Sozlamalar va eksport</h3>
+                        <p data-i18n="settingsSubtitle" class="text-[11px] spent-subtext">Til, hisobot va admin panel</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-full spent-pill flex items-center justify-center spent-subtext">
                     <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Language Selector -->
+            <div class="spent-row rounded-2xl p-3 space-y-2">
+                <div class="flex items-center gap-2 text-xs font-bold spent-text">
+                    <i data-lucide="globe" class="w-4 h-4 text-[#43b5f9]"></i>
+                    <span data-i18n="languageLabel">Ilova tili</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" id="langBtnUz" onclick="setAppLanguage('uz')" class="py-2 rounded-xl text-xs font-bold bg-[#f34e11] text-white transition">
+                        O'zbek
+                    </button>
+                    <button type="button" id="langBtnRu" onclick="setAppLanguage('ru')" class="py-2 rounded-xl text-xs font-bold spent-pill spent-text transition">
+                        Русский
+                    </button>
+                    <button type="button" id="langBtnEn" onclick="setAppLanguage('en')" class="py-2 rounded-xl text-xs font-bold spent-pill spent-text transition">
+                        English
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+                <button type="button" onclick="closeSettingsModal(); openAdminPanel();" class="w-full py-3.5 px-4 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-[#f34e11]"></i>
+                    <span data-i18n="adminPanelBtn">Admin Panel (Foydalanuvchilar statistikasi)</span>
+                </button>
+
+                <button type="button" onclick="closeSettingsModal(); sendSummaryToBot();" class="w-full py-3.5 px-4 rounded-2xl bg-[#f34e11] text-white font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span data-i18n="sendToBotBtn">Hisobotni Telegram botga yuborish</span>
+                </button>
+
+                <button type="button" onclick="closeSettingsModal(); exportToCSV();" class="w-full py-3 px-4 rounded-2xl spent-pill spent-text font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                    <i data-lucide="download" class="w-4 h-4 text-[#43b5f9]"></i>
+                    <span data-i18n="exportCsvBtn">CSV (Excel) formatida yuklab olish</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Bottom Navigation Bar -->
+    <nav class="fixed inset-x-0 dock-bottom-position z-40 px-5 pointer-events-none">
+        <div class="max-w-md mx-auto flex items-center justify-between gap-3">
+            <!-- Left 3-Tab Pill Container -->
+            <div class="floating-dock rounded-full p-1.5 flex items-center justify-between flex-1 pointer-events-auto">
+                <button type="button" id="navBtnHome" onclick="switchBottomTab('home')"
+                    class="dock-pill-active flex-1 py-2 px-3 rounded-full flex flex-col items-center justify-center gap-0.5 text-[#f34e11] transition">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span data-i18n="navHome" class="text-[10px] font-bold">Asosiy</span>
+                </button>
+
+                <button type="button" id="navBtnHistory" onclick="switchBottomTab('history')"
+                    class="flex-1 py-2 px-3 rounded-full flex flex-col items-center justify-center gap-0.5 spent-subtext transition">
+                    <i data-lucide="history" class="w-5 h-5"></i>
+                    <span data-i18n="navHistory" class="text-[10px] font-semibold">Tarix</span>
+                </button>
+
+                <button type="button" id="navBtnAnalytics" onclick="switchBottomTab('analytics')"
+                    class="flex-1 py-2 px-3 rounded-full flex flex-col items-center justify-center gap-0.5 spent-subtext transition">
+                    <i data-lucide="pie-chart" class="w-5 h-5"></i>
+                    <span data-i18n="navAnalytics" class="text-[10px] font-semibold">Tahlil</span>
                 </button>
             </div>
 
@@ -580,7 +638,7 @@
             <div class="w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-5"></div>
 
             <div class="flex items-center justify-between mb-4">
-                <h3 class="font-display text-lg font-extrabold spent-text">Yangi amaliyot</h3>
+                <h3 data-i18n="newTxTitle" class="font-display text-lg font-extrabold spent-text">Yangi amaliyot</h3>
                 <button type="button" onclick="closeAddSheet()" class="w-8 h-8 rounded-full spent-pill flex items-center justify-center spent-subtext">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
@@ -601,7 +659,7 @@
 
                 <!-- Amount -->
                 <div>
-                    <label class="block text-[11px] font-bold spent-subtext uppercase mb-1.5">Miqdor (so'm)</label>
+                    <label data-i18n="amountLabel" class="block text-[11px] font-bold spent-subtext uppercase mb-1.5">Miqdor (so'm)</label>
                     <input type="text" id="amountInput" inputmode="numeric" placeholder="0" required
                         class="w-full px-4 py-3.5 spent-pill rounded-2xl font-display text-2xl font-extrabold spent-text focus:outline-none">
                 </div>
@@ -609,13 +667,13 @@
                 <!-- Category & Date -->
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-[11px] font-bold spent-subtext uppercase mb-1.5">Kategoriya</label>
+                        <label data-i18n="categoryLabel" class="block text-[11px] font-bold spent-subtext uppercase mb-1.5">Kategoriya</label>
                         <select id="categorySelect"
                             class="w-full px-3.5 py-3 spent-pill rounded-2xl text-xs font-semibold spent-text focus:outline-none">
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold spent-subtext uppercase mb-1.5">Sana</label>
+                        <label data-i18n="dateLabel" class="block text-[11px] font-bold spent-subtext uppercase mb-1.5">Sana</label>
                         <input type="date" id="dateInput" required
                             class="w-full px-3.5 py-3 spent-pill rounded-2xl text-xs font-semibold spent-text focus:outline-none">
                     </div>
@@ -623,12 +681,12 @@
 
                 <!-- Description -->
                 <div>
-                    <label class="block text-[11px] font-bold spent-subtext uppercase mb-1.5">Izoh (ixtiyoriy)</label>
+                    <label data-i18n="noteLabel" class="block text-[11px] font-bold spent-subtext uppercase mb-1.5">Izoh (ixtiyoriy)</label>
                     <input type="text" id="noteInput" placeholder="Masalan: Tushlik, Oylik, Internet..."
                         class="w-full px-4 py-3 spent-pill rounded-2xl text-xs font-medium spent-text focus:outline-none">
                 </div>
 
-                <button type="submit" id="submitTxBtn"
+                <button type="submit" id="submitTxBtn" data-i18n="saveBtn"
                     class="w-full py-3.5 rounded-2xl bg-[#f34e11] text-white font-bold text-sm shadow-lg active:scale-[0.98] transition">
                     Saqlash
                 </button>
@@ -648,18 +706,249 @@
         // --- TELEGRAM WEBAPP & THEME INITIALIZATION ---
         const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
         let storageUserPrefix = 'default_user';
+        let telegramFirstName = '';
 
-        function syncTelegramColors(isDark) {
-            const bgColor = isDark ? '#0f0f11' : '#f7f7f7';
-            document.documentElement.style.backgroundColor = bgColor;
-            document.body.style.backgroundColor = bgColor;
+        // --- MULTILINGUAL (UZ / RU / EN) ---
+        const LANG_STORAGE_KEY = 'uz_moliya_lang';
+        let currentLang = localStorage.getItem(LANG_STORAGE_KEY) || 'uz';
 
-            if (!tg) return;
-            try {
-                if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor(bgColor);
-                if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor(bgColor);
-                if (typeof tg.setBottomBarColor === 'function') tg.setBottomBarColor(bgColor);
-            } catch (_) {}
+        const I18N = {
+            uz: {
+                appTitle: "Moliyaviy Hisobotim",
+                greeting: (name) => `Salom, ${name}!`,
+                defaultUser: "Foydalanuvchi",
+                periodSubtitle: (count) => `Tanlangan davrda ${count} ta amaliyot mavjud`,
+                monthsFull: ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"],
+                monthsShort: { '01': 'Yan', '02': 'Fev', '03': 'Mar', '04': 'Apr', '05': 'May', '06': 'Iyun', '07': 'Iyul', '08': 'Avg', '09': 'Sen', '10': 'Okt', '11': 'Noy', '12': 'Dek' },
+                currency: "so'm",
+                countUnit: (n) => `${n} ta`,
+                expenses: "Chiqimlar",
+                incomes: "Kirimlar",
+                totalBalance: "Jami balans",
+                statusPositive: "Ijobiy",
+                statusDeficit: "Kamomad",
+                statusStable: "Barqaror",
+                recentTx: "So'nggi amaliyotlar",
+                seeAll: "Barchasi",
+                noRecentTx: "Hozircha amaliyotlar yo'q",
+                addFirstTx: "+ Birinchisini qo'shish",
+                allTx: "Barcha amaliyotlar",
+                searchPlaceholder: "Qidirish...",
+                filterAll: "Barchasi",
+                filterExpense: "Chiqim",
+                filterIncome: "Kirim",
+                noTxFound: "Amaliyotlar topilmadi",
+                catAnalytics: "Kategoriya tahlili",
+                noPeriodData: "Ushbu davr uchun ma'lumot mavjud emas",
+                settingsTitle: "Sozlamalar va eksport",
+                settingsSubtitle: "Til, hisobot va admin panel",
+                languageLabel: "Ilova tili",
+                adminPanelBtn: "Admin Panel (Foydalanuvchilar statistikasi)",
+                sendToBotBtn: "Hisobotni Telegram botga yuborish",
+                exportCsvBtn: "CSV (Excel) formatida yuklab olish",
+                navHome: "Asosiy",
+                navHistory: "Tarix",
+                navAnalytics: "Tahlil",
+                newTxTitle: "Yangi amaliyot",
+                expenseBtn: "Chiqim (-)",
+                incomeBtn: "Kirim (+)",
+                amountLabel: "Miqdor (so'm)",
+                categoryLabel: "Kategoriya",
+                dateLabel: "Sana",
+                noteLabel: "Izoh (ixtiyoriy)",
+                notePlaceholder: "Masalan: Tushlik, Oylik, Internet...",
+                saveBtn: "Saqlash",
+                toastAddedInc: "Kirim qo'shildi",
+                toastAddedExp: "Chiqim qo'shildi",
+                toastDeleted: "O'chirildi",
+                toastInvalidAmount: "To'g'ri summa kiriting",
+                toastNoExport: "Eksport uchun ma'lumot yo'q",
+                toastCsvDone: "CSV fayl yuklandi",
+                categories: {
+                    salary: 'Oylik maosh', business: 'Biznes / Savdo', freelance: 'Frilans / Xizmat', bonus: 'Bonus / Mukofot', other_inc: 'Boshqa kirim',
+                    food: 'Oziq-ovqat', transport: 'Transport', utilities: 'Kommunal / Internet', shopping: 'Kiyim-kechak', rent: 'Ijara', health: "Sog'liqni saqlash", entertainment: "Ko'ngilochar", other_exp: 'Boshqa chiqim', other: 'Boshqa'
+                }
+            },
+            ru: {
+                appTitle: "Мой Финансовый Отчёт",
+                greeting: (name) => `Привет, ${name}!`,
+                defaultUser: "Пользователь",
+                periodSubtitle: (count) => `За выбранный период: ${count} операций`,
+                monthsFull: ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"],
+                monthsShort: { '01': 'Янв', '02': 'Фев', '03': 'Мар', '04': 'Апр', '05': 'Май', '06': 'Июн', '07': 'Июл', '08': 'Авг', '09': 'Сен', '10': 'Окт', '11': 'Ноя', '12': 'Дек' },
+                currency: "сум",
+                countUnit: (n) => `${n} шт`,
+                expenses: "Расходы",
+                incomes: "Доходы",
+                totalBalance: "Общий баланс",
+                statusPositive: "Плюс",
+                statusDeficit: "Дефицит",
+                statusStable: "Стабильно",
+                recentTx: "Последние операции",
+                seeAll: "Все",
+                noRecentTx: "Пока нет операций",
+                addFirstTx: "+ Добавить первую",
+                allTx: "Все операции",
+                searchPlaceholder: "Поиск...",
+                filterAll: "Все",
+                filterExpense: "Расход",
+                filterIncome: "Доход",
+                noTxFound: "Операции не найдены",
+                catAnalytics: "Анализ по категориям",
+                noPeriodData: "Нет данных за этот период",
+                settingsTitle: "Настройки и экспорт",
+                settingsSubtitle: "Язык, отчёт и админ панель",
+                languageLabel: "Язык приложения",
+                adminPanelBtn: "Админ Панель (Статистика пользователей)",
+                sendToBotBtn: "Отправить отчёт в Telegram бот",
+                exportCsvBtn: "Скачать в формате CSV (Excel)",
+                navHome: "Главная",
+                navHistory: "История",
+                navAnalytics: "Анализ",
+                newTxTitle: "Новая операция",
+                expenseBtn: "Расход (-)",
+                incomeBtn: "Доход (+)",
+                amountLabel: "Сумма (сум)",
+                categoryLabel: "Категория",
+                dateLabel: "Дата",
+                noteLabel: "Комментарий (необязательно)",
+                notePlaceholder: "Например: Обед, Зарплата, Интернет...",
+                saveBtn: "Сохранить",
+                toastAddedInc: "Доход добавлен",
+                toastAddedExp: "Расход добавлен",
+                toastDeleted: "Удалено",
+                toastInvalidAmount: "Введите корректную сумму",
+                toastNoExport: "Нет данных для экспорта",
+                toastCsvDone: "CSV файл скачан",
+                categories: {
+                    salary: 'Зарплата', business: 'Бизнес / Торговля', freelance: 'Фриланс / Услуги', bonus: 'Бонус / Премия', other_inc: 'Другой доход',
+                    food: 'Продукты и еда', transport: 'Транспорт', utilities: 'Коммуналка / Интернет', shopping: 'Одежда и покупки', rent: 'Аренда', health: 'Здоровье', entertainment: 'Развлечения', other_exp: 'Другой расход', other: 'Другое'
+                }
+            },
+            en: {
+                appTitle: "My Financial Report",
+                greeting: (name) => `Hello, ${name}!`,
+                defaultUser: "User",
+                periodSubtitle: (count) => `${count} transactions in selected period`,
+                monthsFull: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+                monthsShort: { '01': 'Jan', '02': 'Feb', '03': 'Mar', '04': 'Apr', '05': 'May', '06': 'Jun', '07': 'Jul', '08': 'Aug', '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dec' },
+                currency: "UZS",
+                countUnit: (n) => `${n}`,
+                expenses: "Expenses",
+                incomes: "Income",
+                totalBalance: "Total Balance",
+                statusPositive: "Positive",
+                statusDeficit: "Deficit",
+                statusStable: "Stable",
+                recentTx: "Recent transactions",
+                seeAll: "See all",
+                noRecentTx: "No transactions yet",
+                addFirstTx: "+ Add first one",
+                allTx: "All transactions",
+                searchPlaceholder: "Search...",
+                filterAll: "All",
+                filterExpense: "Expense",
+                filterIncome: "Income",
+                noTxFound: "No transactions found",
+                catAnalytics: "Category Analytics",
+                noPeriodData: "No data for this period",
+                settingsTitle: "Settings & Export",
+                settingsSubtitle: "Language, report & admin panel",
+                languageLabel: "App Language",
+                adminPanelBtn: "Admin Panel (User Statistics)",
+                sendToBotBtn: "Send report to Telegram bot",
+                exportCsvBtn: "Download CSV (Excel)",
+                navHome: "Home",
+                navHistory: "History",
+                navAnalytics: "Analytics",
+                newTxTitle: "New transaction",
+                expenseBtn: "Expense (-)",
+                incomeBtn: "Income (+)",
+                amountLabel: "Amount (UZS)",
+                categoryLabel: "Category",
+                dateLabel: "Date",
+                noteLabel: "Note (optional)",
+                notePlaceholder: "e.g., Lunch, Salary, Internet...",
+                saveBtn: "Save",
+                toastAddedInc: "Income added",
+                toastAddedExp: "Expense added",
+                toastDeleted: "Deleted",
+                toastInvalidAmount: "Enter a valid amount",
+                toastNoExport: "No data to export",
+                toastCsvDone: "CSV file downloaded",
+                categories: {
+                    salary: 'Salary', business: 'Business / Sales', freelance: 'Freelance / Services', bonus: 'Bonus / Reward', other_inc: 'Other income',
+                    food: 'Food & Dining', transport: 'Transport', utilities: 'Utilities / Internet', shopping: 'Shopping & Clothes', rent: 'Rent', health: 'Healthcare', entertainment: 'Entertainment', other_exp: 'Other expense', other: 'Other'
+                }
+            }
+        };
+
+        function t(key) {
+            const dict = I18N[currentLang] || I18N.uz;
+            return dict[key] !== undefined ? dict[key] : (I18N.uz[key] || key);
+        }
+
+        function setAppLanguage(lang) {
+            if (!I18N[lang]) return;
+            currentLang = lang;
+            localStorage.setItem(LANG_STORAGE_KEY, lang);
+            triggerHaptic('impact', 'light');
+            applyLanguageUI();
+            renderAll();
+        }
+
+        function applyLanguageUI() {
+            const dict = I18N[currentLang] || I18N.uz;
+            document.documentElement.lang = currentLang;
+
+            const titleEl = document.querySelector('header h1');
+            if (titleEl) titleEl.textContent = dict.appTitle;
+
+            const nameToUse = telegramFirstName || dict.defaultUser;
+            const greetingEl = document.getElementById('greetingTitle');
+            if (greetingEl) greetingEl.textContent = dict.greeting(nameToUse);
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (typeof dict[key] === 'string') {
+                    el.textContent = dict[key];
+                }
+            });
+
+            const monthSel = document.getElementById('monthSelector');
+            if (monthSel && dict.monthsFull) {
+                Array.from(monthSel.options).forEach((opt, idx) => {
+                    if (dict.monthsFull[idx]) opt.textContent = dict.monthsFull[idx];
+                });
+            }
+
+            const searchEl = document.getElementById('searchInput');
+            if (searchEl) searchEl.placeholder = dict.searchPlaceholder;
+
+            const noteEl = document.getElementById('noteInput');
+            if (noteEl) noteEl.placeholder = dict.notePlaceholder;
+
+            const btnExp = document.getElementById('btnSheetExpense');
+            const btnInc = document.getElementById('btnSheetIncome');
+            if (btnExp) btnExp.textContent = dict.expenseBtn;
+            if (btnInc) btnInc.textContent = dict.incomeBtn;
+
+            const chartExp = document.getElementById('chartTabExpense');
+            const chartInc = document.getElementById('chartTabIncome');
+            if (chartExp) chartExp.textContent = dict.filterExpense;
+            if (chartInc) chartInc.textContent = dict.filterIncome;
+
+            ['uz', 'ru', 'en'].forEach(code => {
+                const btn = document.getElementById(`langBtn${code.charAt(0).toUpperCase() + code.slice(1)}`);
+                if (!btn) return;
+                if (code === currentLang) {
+                    btn.className = 'py-2 rounded-xl text-xs font-bold bg-[#f34e11] text-white transition';
+                } else {
+                    btn.className = 'py-2 rounded-xl text-xs font-bold spent-pill spent-text transition';
+                }
+            });
+
+            setSheetType(sheetType);
         }
 
         function applyTheme(isDark, savePref = true) {
@@ -728,8 +1017,9 @@
                 const user = tg.initDataUnsafe.user;
                 if (user && user.id) {
                     storageUserPrefix = `tg_${user.id}`;
-                    const firstName = user.first_name || 'Foydalanuvchi';
-                    greetingTitle.textContent = `Salom, ${firstName}!`;
+                    telegramFirstName = user.first_name || '';
+                    const dict = I18N[currentLang] || I18N.uz;
+                    greetingTitle.textContent = dict.greeting(telegramFirstName || dict.defaultUser);
                 }
             } catch (err) {
                 console.error('Telegram WebApp xatoligi:', err);
@@ -1094,7 +1384,26 @@
 
         // --- FORMATTING ---
         function formatCurrency(num) {
-            return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + " so'm";
+            const dict = I18N[currentLang] || I18N.uz;
+            return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + " " + dict.currency;
+        }
+
+        function formatShortDate(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const day = parseInt(parts[2], 10);
+            const dict = I18N[currentLang] || I18N.uz;
+            const mon = (dict.monthsShort && dict.monthsShort[parts[1]]) || MONTH_NAMES[parts[1]] || parts[1];
+            return `${day}-${mon}`;
+        }
+
+        function getCategoryMeta(type, catId) {
+            const list = CATEGORIES[type] || [];
+            const found = list.find(c => c.id === catId) || { id: 'other', name: 'Boshqa', icon: 'circle', color: '#71717a' };
+            const dict = I18N[currentLang] || I18N.uz;
+            const translatedName = (dict.categories && dict.categories[found.id]) || found.name;
+            return { ...found, name: translatedName };
         }
 
         function formatShortDate(dateStr) {
@@ -1188,7 +1497,11 @@
             }
 
             const catSelect = document.getElementById('categorySelect');
-            catSelect.innerHTML = CATEGORIES[type].map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            const dict = I18N[currentLang] || I18N.uz;
+            catSelect.innerHTML = CATEGORIES[type].map(c => {
+                const label = (dict.categories && dict.categories[c.id]) || c.name;
+                return `<option value="${c.id}">${label}</option>`;
+            }).join('');
         }
 
         // Format amount input with spaces
@@ -1204,7 +1517,7 @@
 
             if (!amount || amount <= 0) {
                 triggerHaptic('notification', 'error');
-                showToast("To'g'ri summa kiriting");
+                showToast(t('toastInvalidAmount'));
                 return;
             }
 
@@ -1221,7 +1534,15 @@
             saveTransactions();
             closeAddSheet();
             triggerHaptic('notification', 'success');
-            showToast(sheetType === 'income' ? 'Kirim qo\'shildi' : 'Chiqim qo\'shildi');
+            showToast(sheetType === 'income' ? t('toastAddedInc') : t('toastAddedExp'));
+            renderAll();
+        }
+
+        function deleteTransaction(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            saveTransactions();
+            triggerHaptic('impact', 'medium');
+            showToast(t('toastDeleted'));
             renderAll();
         }
 
@@ -1267,19 +1588,20 @@
             });
 
             const balance = totalIncome - totalExpense;
+            const dict = I18N[currentLang] || I18N.uz;
 
-            document.getElementById('monthlyActivitySubtitle').textContent = `Tanlangan davrda ${periodTx.length} ta amaliyot mavjud`;
+            document.getElementById('monthlyActivitySubtitle').textContent = dict.periodSubtitle(periodTx.length);
             document.getElementById('totalExpenseAmount').textContent = formatCurrency(totalExpense);
             document.getElementById('totalIncomeAmount').textContent = formatCurrency(totalIncome);
             document.getElementById('totalBalanceAmount').textContent = formatCurrency(balance);
 
-            document.getElementById('expenseCountPill').textContent = `${expCount} ta`;
-            document.getElementById('incomeCountPill').textContent = `${incCount} ta`;
+            document.getElementById('expenseCountPill').textContent = dict.countUnit(expCount);
+            document.getElementById('incomeCountPill').textContent = dict.countUnit(incCount);
 
             const badge = document.getElementById('balanceStatusBadge');
-            if (balance > 0) badge.textContent = 'Ijobiy';
-            else if (balance < 0) badge.textContent = 'Kamomad';
-            else badge.textContent = 'Barqaror';
+            if (balance > 0) badge.textContent = dict.statusPositive;
+            else if (balance < 0) badge.textContent = dict.statusDeficit;
+            else badge.textContent = dict.statusStable;
 
             renderRecentList(periodTx);
             renderFullList(periodTx);
@@ -1326,8 +1648,8 @@
             if (recent.length === 0) {
                 container.innerHTML = `
                     <div class="py-6 text-center">
-                        <p class="text-xs text-zinc-400">Hozircha amaliyotlar yo'q</p>
-                        <button type="button" onclick="openAddSheet('expense')" class="mt-2 text-xs font-bold text-[#f34e11]">+ Birinchisini qo'shish</button>
+                        <p class="text-xs text-zinc-400">${escapeHTML(t('noRecentTx'))}</p>
+                        <button type="button" onclick="openAddSheet('expense')" class="mt-2 text-xs font-bold text-[#f34e11]">${escapeHTML(t('addFirstTx'))}</button>
                     </div>
                 `;
                 return;
@@ -1351,7 +1673,7 @@
             });
 
             if (filtered.length === 0) {
-                container.innerHTML = `<p class="py-8 text-center text-xs text-zinc-400">Amaliyotlar topilmadi</p>`;
+                container.innerHTML = `<p class="py-8 text-center text-xs text-zinc-400">${escapeHTML(t('noTxFound'))}</p>`;
                 return;
             }
             container.innerHTML = filtered.map(tx => buildTransactionRowHTML(tx, true)).join('');
@@ -1378,7 +1700,7 @@
             const total = items.reduce((s, t) => s + t.amount, 0);
 
             if (total === 0) {
-                container.innerHTML = `<p class="py-6 text-center text-xs text-zinc-400">Ushbu davr uchun ma'lumot mavjud emas</p>`;
+                container.innerHTML = `<p class="py-6 text-center text-xs text-zinc-400">${escapeHTML(t('noPeriodData'))}</p>`;
                 return;
             }
 
@@ -1429,9 +1751,24 @@
         function exportToCSV() {
             const periodTx = getPeriodTransactions();
             if (!periodTx.length) {
-                showToast("Eksport uchun ma'lumot yo'q");
+                showToast(t('toastNoExport'));
                 return;
             }
+            const rows = [['Sana', 'Turi', 'Kategoriya', 'Izoh', 'Miqdor']];
+            periodTx.forEach(t => {
+                const meta = getCategoryMeta(t.type, t.category);
+                rows.push([t.date, t.type === 'income' ? 'Kirim' : 'Chiqim', meta.name, `"${(t.note || '').replace(/"/g, '""')}"`, t.amount]);
+            });
+            const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Moliyaviy_Hisobotim_${document.getElementById('yearSelector').value}_${document.getElementById('monthSelector').value}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast(t('toastCsvDone'));
+        }
             const rows = [['Sana', 'Turi', 'Kategoriya', 'Izoh', 'Miqdor']];
             periodTx.forEach(t => {
                 const meta = getCategoryMeta(t.type, t.category);
@@ -1486,6 +1823,7 @@
             }
 
             loadTransactions();
+            applyLanguageUI();
             renderAll();
         });
     </script>
